@@ -1,0 +1,175 @@
+/* Taycho OS design tokens and reset.
+   Values follow the macOS 27.3 installation on this Mac: SF Pro / PingFang
+   system type, charcoal Liquid Glass in dark appearance, light glass in light
+   appearance, 28pt menu bar, 14pt window corners and 20pt widget tiles. */
+@font-face {
+  font-family: Figtree;
+  src: url("../../fonts/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url("../../fonts/newsreader.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: NotoSansSC;
+  src: url("../../fonts/NotoSansSC.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: NotoSerifSC;
+  src: url("../../fonts/NotoSerifSC.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --loading-sky: #f2f2f7;
+  --browser-chrome: #e9e9ef;
+  --white: #fff;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", Figtree, NotoSansSC, "Microsoft YaHei", system-ui, sans-serif;
+  --serif: "New York", Newsreader, NotoSerifSC, "Songti SC", "STSong", serif;
+  font-family: var(--sans);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  --unit: 4px;
+  --bar: 28px;
+  --dock-size: clamp(52px, 4.2vw, 66px);
+  --dock-gap: 14px;
+  --reserve: calc(var(--dock-size) + 52px + env(safe-area-inset-bottom));
+  --space: clamp(22px, 2.35vw, 46px);
+  --top: calc(var(--bar) + env(safe-area-inset-top));
+  --curve: cubic-bezier(.22,.76,.24,1);
+  --fast: 150ms;
+  --ease: 260ms;
+  --radius: 14px;
+  --tile-radius: 20px;
+  --float-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 10px 26px -10px rgb(0 0 0 / .22), 0 30px 70px -28px rgb(0 0 0 / .3);
+  --modal-shadow: 0 0 0 .5px rgb(0 0 0 / .12), 0 28px 80px -16px rgb(0 0 0 / .38), 0 8px 24px -8px rgb(0 0 0 / .22);
+
+  /* Liquid Glass: level 0 is clearest, 1 the most opaque. */
+  --glass-level: .5;
+  --glass-boost-dock: 0;
+  --glass-boost-bar: 0;
+  --glass-boost-frost: 0;
+  --glass-boost-vellum: 0;
+  --glass-boost-panel: 0;
+  --dock-rgb: 248 248 250;
+  --bar-rgb: 250 250 252;
+  --frost-rgb: 250 250 252;
+  --vellum-rgb: 250 250 252;
+  --panel-rgb: 248 248 250;
+  --glass-blur: saturate(180%) blur(calc(34px - 6px * var(--glass-level)));
+  --paper-blur: saturate(150%) blur(28px);
+  --dock-glass: rgb(var(--dock-rgb) / calc(.16 + .34 * var(--glass-level) + .18 * var(--glass-level) * var(--glass-level) + var(--glass-boost-dock)));
+  --bar-glass: rgb(var(--bar-rgb) / calc(.14 + .4 * var(--glass-level) + .16 * var(--glass-level) * var(--glass-level) + var(--glass-boost-bar)));
+  --frost: rgb(var(--frost-rgb) / calc(.5 + .36 * var(--glass-level) + .08 * var(--glass-level) * var(--glass-level) + var(--glass-boost-frost)));
+  --vellum: rgb(var(--vellum-rgb) / calc(.55 + .34 * var(--glass-level) + .06 * var(--glass-level) * var(--glass-level) + var(--glass-boost-vellum)));
+  --panel: rgb(var(--panel-rgb) / calc(.52 + .36 * var(--glass-level) + .08 * var(--glass-level) * var(--glass-level) + var(--glass-boost-panel)));
+  --rim: inset 0 1px 0 rgb(255 255 255 / .72), inset 0 0 0 .5px rgb(0 0 0 / .07);
+  --glass-edge: linear-gradient(120deg, #ffffffd9, #ffffff26 30%, #ffffff66 54%, #ffffff22 78%, #ffffffcc);
+  --glass-glint: #ffffffee;
+  --glass-mask: linear-gradient(var(--white) 0 0);
+  --glass-reflection: #ffffff2b;
+
+  --accent: #0a6de6;
+  --selection: #0a6de6;
+  --selection-ink: #fff;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --line: rgb(0 0 0 / .1);
+  --hover: rgb(0 0 0 / .055);
+  --card: #fff;
+  --pane: #f5f5f7;
+  --tint: rgb(10 109 230 / .1);
+  --slider-track: rgb(0 0 0 / .14);
+  --settings-canvas: #f5f5f7;
+  --settings-sidebar: rgb(232 232 236 / .88);
+  --settings-card: #fff;
+  --settings-field: rgb(0 0 0 / .06);
+  --shadow: 0 6px 22px -12px rgb(0 0 0 / .25);
+  --reveal: arrive var(--ease) var(--curve);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --loading-sky: #111114;
+  --browser-chrome: #151518;
+  --dock-rgb: 32 32 36;
+  --bar-rgb: 16 16 20;
+  --frost-rgb: 36 36 40;
+  --vellum-rgb: 42 42 46;
+  --panel-rgb: 36 36 40;
+  --glass-boost-dock: .08;
+  --glass-boost-bar: .1;
+  --glass-boost-frost: .04;
+  --glass-boost-vellum: .02;
+  --glass-boost-panel: .06;
+  --rim: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 .5px rgb(255 255 255 / .07);
+  --glass-edge: linear-gradient(120deg, #ffffff80, #ffffff10 28%, #ffffff24 55%, #ffffff0d 80%, #ffffff70);
+  --glass-reflection: #ffffff17;
+  --float-shadow: 0 0 0 .5px rgb(0 0 0 / .55), 0 12px 32px -12px rgb(0 0 0 / .7), 0 36px 90px -34px rgb(0 0 0 / .8);
+  --modal-shadow: 0 0 0 .5px rgb(0 0 0 / .7), 0 32px 90px -16px rgb(0 0 0 / .78), 0 8px 24px -8px rgb(0 0 0 / .5);
+  --accent: #0a84ff;
+  --selection: #0a70e8;
+  --ink: #f5f5f7;
+  --muted: #a1a1a6;
+  --line: rgb(255 255 255 / .1);
+  --hover: rgb(255 255 255 / .075);
+  --card: #2c2c2e;
+  --pane: #1e1e20;
+  --tint: rgb(10 132 255 / .18);
+  --slider-track: rgb(255 255 255 / .16);
+  --settings-canvas: #1e1e20;
+  --settings-sidebar: rgb(42 42 45 / .92);
+  --settings-card: #2c2c2e;
+  --settings-field: rgb(255 255 255 / .08);
+  --shadow: 0 8px 26px -13px rgb(0 0 0 / .6);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; width: 100%; height: 100%; }
+html.desktop-ready, .desktop-ready body { overflow: hidden; }
+html { background: var(--loading-sky); }
+body { font-size: 14px; color: var(--ink); line-height: 1.5; }
+h1, h2, h3, p, figure, dl, dd { margin: 0; }
+button, input, textarea, select { color: inherit; font: inherit; }
+button, a { touch-action: manipulation; }
+button {
+  border: 0; background: transparent; padding: 0; display: inline-flex;
+  justify-content: center; align-items: center; cursor: pointer;
+  user-select: none; -webkit-user-select: none;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { cursor: default; opacity: .42; }
+button svg { flex-shrink: 0; pointer-events: none; }
+svg { display: block; flex-shrink: 0; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fallback { margin: 8vh auto; padding: 32px; background: var(--card); max-width: 560px; border-radius: var(--radius); line-height: 2; }
+#root { position: relative; height: 100%; isolation: isolate; }
+@supports (height: 100dvh) { #root { height: 100dvh; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(7px) scale(.985); } }
+
+/* Accent colours from the macOS 27 Appearance pane. "multicolor" keeps the
+   system blue; the other eight follow Apple's accent palette. */
+:root[data-accent="blue"] { --accent: #0a6de6; --selection: #0a6de6; }
+:root[data-accent="purple"] { --accent: #8a54d6; --selection: #8a54d6; }
+:root[data-accent="pink"] { --accent: #d6408a; --selection: #d6408a; }
+:root[data-accent="red"] { --accent: #d93a3a; --selection: #d93a3a; }
+:root[data-accent="orange"] { --accent: #d97706; --selection: #d97706; }
+:root[data-accent="yellow"] { --accent: #b58900; --selection: #c29300; --selection-ink: #1d1d1f; }
+:root[data-accent="green"] { --accent: #2a9d46; --selection: #2a9d46; }
+:root[data-accent="graphite"] { --accent: #6e6e73; --selection: #6e6e73; }
+:root[data-theme="dark"][data-accent="blue"] { --accent: #0a84ff; --selection: #0a70e8; }
+:root[data-theme="dark"][data-accent="purple"] { --accent: #bf8aff; --selection: #9a5cf0; }
+:root[data-theme="dark"][data-accent="pink"] { --accent: #ff6fb0; --selection: #e1539c; }
+:root[data-theme="dark"][data-accent="red"] { --accent: #ff6961; --selection: #e5484d; }
+:root[data-theme="dark"][data-accent="orange"] { --accent: #ff9f0a; --selection: #d97a06; }
+:root[data-theme="dark"][data-accent="yellow"] { --accent: #ffd60a; --selection: #e5b800; --selection-ink: #1d1d1f; }
+:root[data-theme="dark"][data-accent="green"] { --accent: #30d158; --selection: #26a641; }
+:root[data-theme="dark"][data-accent="graphite"] { --accent: #98989d; --selection: #7c7c82; }

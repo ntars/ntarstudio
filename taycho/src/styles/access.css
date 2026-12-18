@@ -1,0 +1,108 @@
+/* Observation mode, CSS wallpaper fallbacks and accessibility modes. */
+:root {
+  --observation-hint: rgb(29 29 31 / .86);
+  --snow-sky: linear-gradient(170deg, #174581, #91bedb 42%, #e3effb 55%, #6088b2 70%, #1e426a);
+  --golden-sky: linear-gradient(168deg, #3b4670, #c9816d 35%, #ffd08f 50%, #8d6d7f 72%, #2c2f56);
+  --dusk-sky: linear-gradient(168deg, #1c1f45, #6d4a76 40%, #f09c6b 52, #5d3f73 74%, #141432);
+}
+.observing #root > :not(.wallpaper) { visibility: hidden !important; }
+.observing #root .tooltip { visibility: hidden !important; }
+.observation {
+  position: fixed; inset: 0; width: 100%; height: 100dvh; max-height: none; max-width: none;
+  padding: 0; margin: 0; background: none; border: 0; color: white; touch-action: pinch-zoom;
+}
+.observation::backdrop { background: transparent; }
+.observation span {
+  display: block; position: absolute; bottom: calc(24px + env(safe-area-inset-bottom));
+  left: 50%; transform: translateX(-50%); background: var(--observation-hint); color: var(--white);
+  border-radius: 22px; padding: 9px 17px; font-size: 13px; white-space: nowrap;
+  user-select: none; -webkit-backdrop-filter: var(--paper-blur); backdrop-filter: var(--paper-blur);
+}
+.wallpaper canvas { opacity: 0; }
+[data-wall="snow"] .wallpaper { background: var(--snow-sky); }
+[data-wall="golden"] .wallpaper { background: var(--golden-sky); }
+[data-wall="dusk"] .wallpaper { background: var(--dusk-sky); }
+/* Solid fallbacks shown when canvas painting is unavailable. */
+:root[data-wall="celosia"] .wallpaper {
+  background:
+    radial-gradient(110% 90% at 20% 30%, #f6ecd9 0%, #e7d4b6 38%, transparent 66%),
+    radial-gradient(100% 100% at 82% 72%, #3a4166 0%, #1b2140 46%, transparent 74%),
+    linear-gradient(150deg, #e7dbc6 0%, #c9b79b 40%, #7b7896 66%, #1c2240 100%);
+}
+:root[data-theme="dark"][data-wall="celosia"] .wallpaper {
+  background:
+    radial-gradient(110% 90% at 18% 32%, #2e3247 0%, #1b2038 40%, transparent 68%),
+    radial-gradient(100% 100% at 84% 70%, #1a2f56 0%, #0b1329 48%, transparent 76%),
+    linear-gradient(150deg, #1a1d2d 0%, #101427 55%, #070b18 100%);
+}
+:root[data-wall="tahoe"] .wallpaper {
+  background:
+    radial-gradient(100% 84% at 24% 14%, #f5e7cd 0%, transparent 56%),
+    radial-gradient(120% 100% at 88% 18%, #3c77d2 0%, transparent 60%),
+    linear-gradient(160deg, #cfe1e9 0%, #6aafd1 36%, #2263b6 68%, #0e2c68 100%);
+}
+:root[data-theme="dark"][data-wall="tahoe"] .wallpaper {
+  background:
+    radial-gradient(110% 90% at 24% 12%, #2c4d84 0%, transparent 54%),
+    radial-gradient(120% 100% at 86% 20%, #1a4b9c 0%, transparent 62%),
+    linear-gradient(160deg, #0b1a34 0%, #0d2a58 42%, #07162f 100%);
+}
+:root[data-wall="iridescence"] .wallpaper {
+  background:
+    radial-gradient(80% 92% at 12% 0%, #fff2c6 0%, transparent 54%),
+    linear-gradient(135deg, #ffb97a 0%, #ff8d92 22%, #d66bd8 42%, #7b7cf4 64%, #3eaee4 82%, #3ad2c0 100%);
+}
+:root[data-theme="dark"][data-wall="iridescence"] .wallpaper {
+  background:
+    radial-gradient(80% 92% at 12% 0%, #ffd991 0%, transparent 46%),
+    linear-gradient(135deg, #9d503e 0%, #a63c7e 22%, #5d359f 44%, #283b9e 66%, #175a8e 84%, #0d324e 100%);
+}
+:root[data-wall="macintosh"] .wallpaper {
+  background:
+    radial-gradient(100% 80% at 80% 10%, #ffffff 0%, transparent 60%),
+    linear-gradient(170deg, #eef0f3 0%, #d6d9de 48%, #b7bcc5 100%);
+}
+:root[data-theme="dark"][data-wall="macintosh"] .wallpaper {
+  background:
+    radial-gradient(100% 80% at 78% 8%, #55575e 0%, transparent 56%),
+    linear-gradient(170deg, #35373c 0%, #232428 50%, #151618 100%);
+}
+:root[data-wall="bridge"] .wallpaper {
+  background: linear-gradient(180deg, #294a79 0%, #b67e78 42%, #ffd08a 60%, #3c4d6d 68%, #1b2c4c 100%);
+}
+:root[data-theme="dark"][data-wall="bridge"] .wallpaper {
+  background: linear-gradient(180deg, #060b22 0%, #503863 48%, #e8945f 62%, #12203e 68%, #080f22 100%);
+}
+/* Landscape presets share one terrain model and differ by grade. */
+:root[data-wall="golden"] .wallpaper canvas { filter: saturate(1.2) contrast(1.03) brightness(1.02) sepia(.18) hue-rotate(-8deg); }
+:root[data-wall="golden"] .wallpaper::after,
+:root[data-wall="dusk"] .wallpaper::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+}
+:root[data-wall="golden"] .wallpaper::after {
+  background:
+    radial-gradient(120% 78% at 56% 36%, rgb(255 214 148 / .46), transparent 60%),
+    linear-gradient(180deg, rgb(74 66 122 / .22), transparent 42%, rgb(255 160 90 / .18));
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --reveal: none; --ease: 0s; --fast: 0s; }
+}
+:root[data-motion="reduce"] *, :root[data-motion="reduce"] ::before, :root[data-motion="reduce"] ::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+:root[data-motion="reduce"] dialog::backdrop { animation: none; }
+:root[data-motion="reduce"] :is(.dock .app-icon, .profile-widget, .shortcuts button, .app-tray .app-icon,
+  .stack-toggle, .stack-cover .project-icon, .featured-item, .featured-item > svg, .bar-tour svg:last-child) { transform: none !important; }
+:root[data-motion="reduce"] #desktop-projects .project-icon { translate: none; scale: none; }
+:root[data-motion="reduce"] :is(#desktop-projects, .dock) button:hover { background: var(--shortcut-glow); }
+@media (forced-colors: active) {
+  .desktop-clock time { color: CanvasText; filter: none; }
+  .widget, .floating, .window, .dock, .shortcuts button, .stack-toggle { background: Canvas; border: 1px solid ButtonText; }
+  .lights button::before { display: none; }
+  .lights svg { opacity: 1; }
+  .toggle-glyph i::before, .setting-row i::before { background: ButtonText; }
+  .toggle-glyph i, .setting-row i { border: 1px solid ButtonText; }
+  .app-icon, .project-icon, .blue-folder, .paper { forced-color-adjust: none; }
+  :focus-visible, [aria-pressed="true"], [aria-selected="true"] { outline: 2px solid Highlight !important; }
+  .cells i, .levels i { forced-color-adjust: none; }
+}
