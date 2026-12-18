@@ -44,9 +44,9 @@ The following notes describe the earlier homepage. Use the instructions and proj
 
 ## 1. Name and Positioning
 
-> **仓库描述 / Description**：`星玖工作室官网与三个开源项目总索引：一个 HTML、一份样式表、几个原生脚本 | The Ntarstudio official site and an index of three open-source projects, in one HTML file and a stylesheet.`
+> **仓库描述 / Description**：`星玖工作室（Ntarstudio）的官网主页。| Official website homepage of Ntarstudio.`
 >
-> **话题标签 / Topics**（20 个，仅英文）：`frontend`, `landing-page`, `no-framework`, `personal-website`, `portfolio-site`, `pwa`, `service-worker`, `single-page`, `static-site`, `studio-website`, `vanilla-css`, `vanilla-javascript`, `ntarstudio`, `chinese-website`, `html`, `css`, `javascript`, `dark-mode`, `responsive-design`, `no-dependencies`
+> **话题标签 / Topics**（20 个，仅英文）：`chinese-website`, `css`, `dark-mode`, `frontend`, `html`, `javascript`, `no-dependencies`, `no-framework`, `ntarstudio`, `ntars`, `official-website`, `portfolio-site`, `pwa`, `responsive-design`, `service-worker`, `single-page`, `static-site`, `studio-website`, `vanilla-css`, `vanilla-javascript`
 
 **Name**: Ntarstudio, the English name of 星玖工作室. As the studio's official site it plays the role of an entrance, not a product.
 

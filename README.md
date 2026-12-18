@@ -46,9 +46,9 @@ The official site of Ntarstudio — and the index to three projects.
 
 ## 一、项目名称与定位
 
-> **仓库描述 / Description**：`星玖工作室官网与三个开源项目总索引：一个 HTML、一份样式表、几个原生脚本 | The Ntarstudio official site and an index of three open-source projects, in one HTML file and a stylesheet.`
+> **仓库描述 / Description**：`星玖工作室（Ntarstudio）的官网主页。| Official website homepage of Ntarstudio.`
 >
-> **话题标签 / Topics**（20 个，仅英文）：`static-site`, `vanilla-css`, `vanilla-javascript`, `no-framework`, `no-dependencies`, `single-page`, `landing-page`, `portfolio-site`, `studio-website`, `personal-website`, `pwa`, `service-worker`, `responsive-design`, `dark-mode`, `chinese-website`, `ntarstudio`, `frontend`, `html`, `css`, `javascript`
+> **话题标签 / Topics**（20 个，仅英文）：`official-website`, `studio-website`, `ntarstudio`, `ntars`, `chinese-website`, `portfolio-site`, `static-site`, `single-page`, `vanilla-css`, `vanilla-javascript`, `no-framework`, `no-dependencies`, `html`, `css`, `javascript`, `frontend`, `responsive-design`, `dark-mode`, `pwa`, `service-worker`
 
 **名称**：Ntarstudio，星玖工作室的英文名（Ntar + studio）。作为工作室的官网，它承担的是「入口」而非「产品」的角色。
 
