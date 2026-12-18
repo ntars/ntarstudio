@@ -1,0 +1,65 @@
+name: Bug report
+description: Ntarstudio 官网首页可复现的显示、交互或降级异常
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先搜索已有 issue，避免重复。
+        不要粘贴密钥或私人信息；安全漏洞请走 [SECURITY.md](../SECURITY.md) 中的私有渠道。
+
+  - type: checkboxes
+    id: duplicate-check
+    attributes:
+      label: 查重
+      options:
+        - label: 我已搜索现有 issue，确认这不是重复问题
+          required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 实际发生了什么
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+      description: 本应发生什么
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 用编号列出，便于他人独立复现；如涉及地址片段请写出完整片段
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 环境
+      description: 浏览器与版本、操作系统、桌面或移动端视口
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 页面版本或 `taycho/package.json` 的 version（当前 2.1.0）
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 控制台输出或截图
+      description: 报错输出、CSP 拦截信息或截图；请隐去敏感信息
+      render: text

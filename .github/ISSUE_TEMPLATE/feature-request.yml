@@ -1,0 +1,55 @@
+name: Feature request
+description: 对官网首页的功能、内容或体验提出改进建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先搜索已有 issue，避免重复。
+        建议请围绕访客体验、内容准确性或可访问性；不引入外部资源与运行时依赖是本项目的硬约束。
+
+  - type: checkboxes
+    id: duplicate-check
+    attributes:
+      label: 查重
+      options:
+        - label: 我已搜索现有 issue，确认这不是重复建议
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决的问题
+      description: 当前体验有什么不足，或缺少什么内容
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 希望如何改动；如能附上参考或示意更好
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案
+      description: 可选
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 涉及范围
+      options:
+        - 桌面外壳与窗口
+        - 系统设置与控制中心
+        - 壁纸与景观
+        - 项目展示与个人资料
+        - 内容与文案
+        - 可访问性与移动端
+        - 其他
+    validations:
+      required: true
