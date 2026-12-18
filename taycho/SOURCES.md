@@ -19,8 +19,8 @@
 
 | 项目 | 核对出处 | 保留的特征 |
 | --- | --- | --- |
-| 空谷 Ondra | [官网](https://ai.ntars.cn/) 页签标识与[公开品牌目录](https://github.com/ntars/Ondra/tree/ac4c603ba2e531d76410ba148ac8fb281f0021d1/assets/brand) 中的 `ondra-mark.svg` | 依官网比例换算为 64 单位坐标，白底黑色手写曲线 |
-| 玄玖灵犀 Xael | [应用图标目录](https://github.com/ntars/Xael/tree/main/public) 中的 `xael-appicon-1024.svg` 和[官网](https://x.ntars.cn/) | 黑白折线，深色界面采用官网反白样式 |
+| 空谷 Ondra | [官网](https://ai.ntars.cn/) 页签标识与[公开品牌目录](https://github.com/ntars/ondra/tree/ac4c603ba2e531d76410ba148ac8fb281f0021d1/assets/brand) 中的 `ondra-mark.svg` | 依官网比例换算为 64 单位坐标，白底黑色手写曲线 |
+| 玄玖灵犀 Xael | [应用图标目录](https://github.com/ntars/xael/tree/main/public) 中的 `xael-appicon-1024.svg` 和[官网](https://x.ntars.cn/) | 黑白折线，深色界面采用官网反白样式 |
 
 以下 1 个作品由本站设计图标，谨作作品集导航，不能作为项目方正式发布的品牌标识：行简，核对时没有发现可确认的独立标识。
 

@@ -8,9 +8,9 @@
 
 | 精选项目 | 可以在首页体验 | 公开入口 |
 | --- | --- | --- |
-| 空谷 Ondra | 在预设对话里选择一条记忆 | [官网](https://ai.ntars.cn/) · [项目](https://github.com/ntars/Ondra) |
-| 行简 Serica | 对照中文程序与四种目标代码 | [项目](https://github.com/ntars/Serica) |
-| 玄玖灵犀 Xael | 选择日期、查看农历 | [官网](https://x.ntars.cn/) · [项目](https://github.com/ntars/Xael) |
+| 空谷 Ondra | 在预设对话里选择一条记忆 | [官网](https://ai.ntars.cn/) · [项目](https://github.com/ntars/ondra) |
+| 行简 Serica | 对照中文程序与四种目标代码 | [项目](https://github.com/ntars/serica) |
+| 玄玖灵犀 Xael | 选择日期、查看农历 | [官网](https://x.ntars.cn/) · [项目](https://github.com/ntars/xael) |
 
 示例在浏览器内运行。GitHub 数据取自 2026-12-18 的公开快照，官网只展示空谷、行简、玄玖灵犀三个项目。网页不调用外部模型、编译器或 GitHub API，显示偏好与收藏保存在浏览器本地。
 
@@ -120,7 +120,7 @@ The official site of Ntarstudio — and the index to three projects.
 | 平台 | macOS / Windows / Android 正式版安装包在 Release 页；Web 可构建；iOS / OHOS 仅有工程 |
 | 许可 | MIT |
 | 入口 | <https://ai.ntars.cn/> |
-| 仓库 | <https://github.com/ntars/Ondra> |
+| 仓库 | <https://github.com/ntars/ondra> |
 
 三个核心机制：情绪（带惯性的状态量）、记忆（11 环链路）、上下文（冻结前缀 + 增量注入 + 预算装箱）。插件清单当前 18 条；装配层 active id 当前 94 个，可逐条开关。
 
@@ -136,7 +136,7 @@ The official site of Ntarstudio — and the index to three projects.
 | 规模 | `seed/` 当前 40562 行 Go（36 个 `func Test`），另 596 行 C 运行时模板；自举未开始 |
 | 许可 | MIT |
 | 平台 | 已验证 macOS arm64，其余平台未验 |
-| 仓库 | <https://github.com/ntars/Serica> |
+| 仓库 | <https://github.com/ntars/serica> |
 
 设计上，种子编译器以三层 IR 衔接现成后端，LLVM IR / Rust / C / Go 四目标均可产出可执行文件；中文标点在词法层参与语法，诊断同时给出码位列与显示列。**当前边界**：gate 仍有 1 项 Python 前端失败，自举未开始，不承诺版本兼容。
 
@@ -151,7 +151,7 @@ The official site of Ntarstudio — and the index to three projects.
 | 版本 | 1.1.0 |
 | 许可 | MIT |
 | 入口 | <https://x.ntars.cn/> |
-| 仓库 | <https://github.com/ntars/Xael> |
+| 仓库 | <https://github.com/ntars/xael> |
 
 覆盖四柱八字、紫微斗数、奇门遁甲、大六壬、六爻、梅花易数、玄空飞星与黄历择吉。历法底座用天文级数实时求朔，不依赖历表；20 部公版古籍作为底本，逐条校正并标注证据强度。微信小程序与公众号同名可搜到。
 

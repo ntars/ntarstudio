@@ -8,9 +8,9 @@ This is the Ntarstudio homepage, rebuilt against the macOS 27.3 installation on 
 
 | Featured project | In-browser example | Links |
 | --- | --- | --- |
-| Ondra | Choose a memory in a scripted conversation | [Website](https://ai.ntars.cn/) · [Repository](https://github.com/ntars/Ondra) |
-| Serica | Compare a Chinese program with four target languages | [Repository](https://github.com/ntars/Serica) |
-| Xael | Select a date and view the lunar calendar | [Website](https://x.ntars.cn/) · [Repository](https://github.com/ntars/Xael) |
+| Ondra | Choose a memory in a scripted conversation | [Website](https://ai.ntars.cn/) · [Repository](https://github.com/ntars/ondra) |
+| Serica | Compare a Chinese program with four target languages | [Repository](https://github.com/ntars/serica) |
+| Xael | Select a date and view the lunar calendar | [Website](https://x.ntars.cn/) · [Repository](https://github.com/ntars/xael) |
 
 The public GitHub snapshot dated 2026-12-18 shows the three projects Ondra, Serica and Xael only. The examples run locally without contacting an AI model, a compiler or the GitHub API. The browser stores preferences and bookmarks locally.
 
@@ -116,7 +116,7 @@ The homepage's "星玖工作室出品" section shows three projects in a single 
 | Platforms | macOS / Windows / Android installers are listed on the Release page; web builds; iOS / OHOS have generated projects only |
 | License | MIT |
 | Entry | <https://ai.ntars.cn/> |
-| Repository | <https://github.com/ntars/Ondra> |
+| Repository | <https://github.com/ntars/ondra> |
 
 Three core mechanisms: emotion (a state variable with inertia), memory (an eleven-link chain) and context (frozen prefix + incremental injection + budget packing). The plugin manifest currently has 18 entries; the assembly layer has 94 active ids, each of which can be toggled.
 
@@ -132,7 +132,7 @@ Three core mechanisms: emotion (a state variable with inertia), memory (an eleve
 | Scope | 1,928 seed lines against a 5,000-line cap, with per-line attribution; the seed directory is deleted after self-hosting |
 | License | MIT |
 | Platform | Verified on macOS arm64 only |
-| Repository | <https://github.com/ntars/Serica> |
+| Repository | <https://github.com/ntars/serica> |
 
 The seed compiler connects three IR layers to four emitter targets (LLVM IR / Rust / C / Go), all of which can produce executables. Chinese punctuation participates in grammar at the lexical layer, and diagnostics report both the code-point column and the display column (`line 3, column 38 (display cell 55)`). **Current boundary**: `go run ./seed gate` still has one Python-front-end consistency failure, and self-hosting has not started; the project makes no release-compatibility claim.
 
@@ -147,7 +147,7 @@ The seed compiler connects three IR layers to four emitter targets (LLVM IR / Ru
 | Version | `1.1.0` |
 | License | MIT |
 | Entry | <https://x.ntars.cn/> |
-| Repository | <https://github.com/ntars/Xael> |
+| Repository | <https://github.com/ntars/xael> |
 
 It covers Four Pillars, Zi Wei Dou Shu, Qi Men Dun Jia, Da Liu Ren, Liu Yao, Mei Hua Yi Shu, Xuan Kong Flying Stars and almanac date selection. The calendar foundation derives new moons from astronomical series in real time instead of relying on a table; twenty public-domain classics serve as base texts, each rule corrected item by item with its evidence tier stated. The WeChat Mini Program and the official account are searchable under the same name.
 
