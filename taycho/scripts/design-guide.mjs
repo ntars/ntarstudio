@@ -19,7 +19,7 @@ const ref = (url, label) => `<a href="${url}" target="_blank" rel="noopener nore
 const list = items => `<ul>${items.map(([name, title, text, link]) => `<li>
   <div class="sample">${projectIcon({ name })}</div>
   <div><h3>${title}</h3><p>${text}</p>
-  ${ref(link ?? "https://github.com/ntars/" + name, link ? "核对原标" : "项目资料")}</div>
+  ${ref(link ?? "https://github.com/ntars/" + name.toLowerCase(), link ? "核对原标" : "项目资料")}</div>
 </li>`).join("")}</ul>`
 const hig = "https://developer.apple.com/design/human-interface-guidelines/"
 const doc = `<!doctype html>
