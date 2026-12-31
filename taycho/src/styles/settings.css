@@ -20,22 +20,22 @@
 }
 .win-settings .titlebar::after {
   content: ""; position: absolute; left: var(--settings-nav-w); right: 0; bottom: 0;
-  height: .5px; background: var(--line);
+  height: .5px; background: var(--settings-divider);
 }
 .win-settings .titlebar h2 {
   position: absolute; left: calc(var(--settings-nav-w) + 92px);
   font-size: 16px; font-weight: 650; letter-spacing: -.015em;
 }
-.win-settings .lights { left: 13px; height: var(--settings-toolbar-h); }
+.win-settings .lights { left: 14px; height: var(--settings-toolbar-h); }
 .win-settings .app-body { background: transparent; overflow: hidden; }
 .toolbar-nav {
-  position: absolute; left: calc(var(--settings-nav-w) + 10px); top: 50%; transform: translateY(-50%);
-  display: inline-flex; align-items: center; height: 34px; padding: 0 3px;
-  border-radius: 999px; background: var(--settings-field);
-  box-shadow: inset 0 0 0 .5px var(--line);
+  position: absolute; left: calc(var(--settings-nav-w) + 8px); top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; height: 35px; padding: 0 2px;
+  border-radius: 999px; background: var(--settings-capsule);
+  box-shadow: inset 0 0 0 .5px var(--settings-capsule-edge), var(--settings-capsule-shadow);
 }
 .toolbar-nav button {
-  width: 30px; height: 28px; border-radius: 999px; color: var(--ink); opacity: .82;
+  width: 35px; height: 30px; border-radius: 999px; color: var(--ink);
   transition: background var(--fast), opacity var(--fast);
 }
 .toolbar-nav button:not(:disabled):hover { background: var(--hover); }
@@ -95,6 +95,13 @@
   background: var(--settings-selected); color: var(--settings-selected-ink); font-weight: 550;
 }
 .settings-list button[aria-current="true"] .nav-icon { box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .22); }
+/* macOS 27 highlights the selected sidebar row in the accent colour while
+   the window is active and falls back to a grey fill when another window
+   takes focus. */
+.win-settings.front .settings-list button[aria-current="true"] {
+  background: var(--selection); color: var(--selection-ink);
+}
+.window:not(.front) .titlebar h2 { opacity: .55; }
 .settings-empty { padding: 12px 8px; color: var(--muted); font-size: 12.5px; }
 .nav-icon {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -128,9 +135,9 @@
 .settings-page h3:first-child { margin-top: 0; }
 .setting-group {
   background: var(--settings-card); border-radius: 12px; overflow: hidden;
-  box-shadow: 0 0 0 .5px var(--line);
+  box-shadow: 0 0 0 .5px var(--settings-divider);
 }
-.setting-group > * + * { border-top: .5px solid var(--line); }
+.setting-group > * + * { border-top: .5px solid var(--settings-divider); }
 .setting-row {
   display: flex; align-items: center; gap: 10px; width: 100%;
   min-height: 37px; padding: 7px 13px; text-align: left;
@@ -182,13 +189,13 @@ label.setting-row.form-row:has(> .setting-select) { position: relative; }
 /* Appearance choices: three miniature desktop previews (68 × 46). */
 .appearance-group { overflow: hidden; }
 .appearance-row { align-items: center; padding-block: 12px 10px; }
-.theme-choices { display: flex; align-items: flex-start; gap: 10px; }
+.theme-choices { display: flex; align-items: flex-start; gap: 15px; }
 .theme-choices button {
   display: flex; flex-direction: column; align-items: center; gap: 5px;
   padding: 0; border-radius: 10px; background: transparent;
 }
 .theme-shot {
-  position: relative; display: block; width: 68px; height: 46px; border-radius: 7px;
+  position: relative; display: block; width: 67px; height: 44px; border-radius: 7px;
   overflow: hidden; box-shadow: 0 0 0 .5px var(--line), 0 2px 7px -2px rgb(0 0 0 / .25);
 }
 .theme-shot i {
@@ -209,7 +216,7 @@ label.setting-row.form-row:has(> .setting-select) { position: relative; }
 .shot-dark i::after { background: linear-gradient(180deg, #3a3a41, #242429); }
 .shot-system { background: linear-gradient(90deg, #6fb6ec 0 50%, #241c56 50% 100%); }
 .theme-name { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
-.theme-choices button[aria-pressed="true"] .theme-shot { outline: 3px solid var(--selection); outline-offset: 1px; }
+.theme-choices button[aria-pressed="true"] .theme-shot { outline: 3px solid var(--selection); outline-offset: 0; }
 .theme-choices button[aria-pressed="true"] .theme-name { color: var(--ink); font-weight: 550; }
 
 /* Liquid Glass preview and sliders. */
@@ -332,11 +339,11 @@ label.setting-row.form-row:has(> .setting-select) { position: relative; }
 :root[data-theme="dark"] .glass-preview .gp-scene { filter: brightness(.76) saturate(.9) contrast(1.02); }
 .gp-caption {
   position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 1px;
-  padding: 30px 58px 9px 11px; color: #fff; pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgb(0 0 0 / .74));
+  padding: 36px 58px 10px 12px; color: #fff; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / .82));
 }
-.gp-caption b { font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
-.gp-caption small { display: none; }
+.gp-caption b { font-size: 17px; font-weight: 650; letter-spacing: -.015em; }
+.gp-caption small { display: block; font-size: 11.5px; font-weight: 450; color: rgb(255 255 255 / .76); line-height: 1.35; }
 .gp-tools { position: absolute; top: 9px; left: 9px; right: 9px; display: flex; gap: 5px; align-items: center; z-index: 2; }
 .gp-pill {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -384,7 +391,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 /* Accent colour swatches (selected swatch shows its name like macOS 27). */
 .form-row { flex-wrap: wrap; row-gap: 8px; }
 .color-row { align-items: flex-start; padding-block: 14px 10px; }
-.accent-choices { display: flex; align-items: flex-start; justify-content: flex-end; gap: 7px; flex-wrap: nowrap; }
+.accent-choices { display: flex; align-items: flex-start; justify-content: flex-end; gap: 11px; flex-wrap: nowrap; }
 .accent-choice {
   width: 25px; display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
   padding: 0; flex-shrink: 0; border-radius: 6px;
@@ -422,9 +429,9 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .wall-jump > svg { margin-left: auto; color: var(--muted); opacity: .8; }
 
 /* Menu bar option rows. */
-.menu-options .menu-item-row { min-height: 46px; gap: 10px; padding: 8px 13px; }
+.menu-options .menu-item-row { min-height: 43px; gap: 8px; padding: 7px 13px; }
 .row-check {
-  width: 20px; height: 20px; border-radius: 6px; flex-shrink: 0;
+  width: 19px; height: 19px; border-radius: 5.5px; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--hover); color: transparent; box-shadow: inset 0 0 0 .5px var(--line);
   transition: background var(--fast), color var(--fast);
@@ -432,7 +439,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .menu-item-row[aria-checked="true"] .row-check { background: var(--selection); color: var(--selection-ink); box-shadow: none; }
 .row-icon {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  width: 26px; height: 26px; border-radius: 7px; color: #fff;
+  width: 24px; height: 24px; border-radius: 6.5px; color: #fff;
   box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .14);
 }
 .tone-blue { background: linear-gradient(180deg, #4da7ff, #0a7cff); }
@@ -442,12 +449,12 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 /* Wallpaper cards and the macOS 27 gallery. */
 .wall-current {
   display: flex; align-items: stretch; gap: 15px; padding: 13px;
-  background: var(--settings-card); border-radius: 12px; box-shadow: 0 0 0 .5px var(--line);
+  background: var(--settings-card); border-radius: 12px; box-shadow: 0 0 0 .5px var(--settings-divider);
   margin-bottom: 2px;
 }
 .wall-preview-big {
-  position: relative; flex-shrink: 0; width: 164px; aspect-ratio: 16 / 10.4;
-  border-radius: 9px; overflow: hidden; box-shadow: 0 0 0 .5px var(--line), 0 4px 12px -4px rgb(0 0 0 / .3);
+  position: relative; flex-shrink: 0; width: 160px; aspect-ratio: 16 / 10.4;
+  border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 .5px var(--line), 0 4px 12px -4px rgb(0 0 0 / .3);
   background-size: cover;
 }
 .wall-current-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
@@ -519,18 +526,23 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .wall-redwood {
   position: relative;
   background:
-    radial-gradient(46% 42% at 73% 22%, #fff6dc 0 8%, rgb(255 238 198 / .7) 20%, transparent 58%),
-    repeating-linear-gradient(90deg, transparent 0 3.2%, #3a1f18 3.2% 6.8%, #b96b41 6.8% 9.2%, #4a2a1d 9.2% 13.5%, #d18a55 13.5% 15.4%, #2c1813 15.4% 20.8%),
-    linear-gradient(180deg, #d7c3a2 0%, #e4d2b2 38%, #b5a382 66%, #6d7352 86%, #3e5032 100%);
+    radial-gradient(36% 32% at 70% 14%, #fff8e4 0 5%, rgb(255 238 196 / .82) 16%, rgb(255 218 154 / .24) 42%, transparent 70%),
+    repeating-linear-gradient(94deg, transparent 0 3.8%, #2a1712 3.8% 7.2%, #8d4c31 7.2% 8.8%, #4b2a1c 8.8% 11.8%, #c8824f 11.8% 13.2%, #241310 13.2% 18%),
+    linear-gradient(180deg, #cab89b 0%, #dcc9a8 22%, #a99472 54%, #6c7350 80%, #39472b 100%);
 }
 .wall-redwood::before {
-  content: ""; position: absolute; inset: 0 0 60% 0; pointer-events: none;
-  background: linear-gradient(180deg, #1b2a1d 0%, #2d4229 55%, #3d5531 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 56%, 90% 78%, 81% 58%, 72% 84%, 62% 62%, 53% 88%, 42% 64%, 32% 86%, 22% 60%, 12% 82%, 0 62%);
+  content: ""; position: absolute; inset: 0 0 58% 0; pointer-events: none;
+  background:
+    radial-gradient(64% 86% at 18% 0%, rgb(16 34 21 / .92), transparent 72%),
+    linear-gradient(180deg, #162317 0%, #253a23 55%, #35502b 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 48%, 91% 70%, 82% 50%, 73% 78%, 63% 52%, 53% 82%, 42% 56%, 31% 80%, 20% 52%, 10% 76%, 0 54%);
 }
 .wall-redwood::after {
-  content: ""; position: absolute; inset: 82% 0 0 0; pointer-events: none;
-  background: linear-gradient(180deg, #4b5e33 0%, #334525 55%, #1f2c19 100%);
+  content: ""; position: absolute; inset: 78% 0 0 0; pointer-events: none;
+  background:
+    radial-gradient(60% 120% at 20% 100%, #6a7a3b 0 20%, transparent 60%),
+    radial-gradient(50% 100% at 80% 100%, #41552b 0 25%, transparent 60%),
+    linear-gradient(180deg, #5d6d3b 0%, #3b4b29 55%, #1f2b17 100%);
   border-radius: 50% 40% 0 0 / 26% 18% 0 0;
 }
 .wall-macintosh {
@@ -572,12 +584,21 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 }
 :root[data-theme="dark"] .wall-redwood {
   background:
-    radial-gradient(46% 42% at 73% 22%, #ffdca8 0 7%, rgb(255 205 150 / .5) 19%, transparent 56%),
-    repeating-linear-gradient(90deg, transparent 0 3.2%, #1d1315 3.2% 6.8%, #7a4631 6.8% 9.2%, #2c1c19 9.2% 13.5%, #9a5a3c 13.5% 15.4%, #1a1214 15.4% 20.8%),
-    linear-gradient(180deg, #2a2327 0%, #3b2c26 38%, #262220 66%, #171a18 86%, #101512 100%);
+    radial-gradient(36% 32% at 70% 14%, #ffe2b4 0 5%, rgb(255 208 152 / .62) 16%, rgb(255 186 116 / .16) 42%, transparent 70%),
+    repeating-linear-gradient(94deg, transparent 0 3.8%, #140d0e 3.8% 7.2%, #5f3628 7.2% 8.8%, #261816 8.8% 11.8%, #8f5237 11.8% 13.2%, #130d0f 13.2% 18%),
+    linear-gradient(180deg, #2a2327 0%, #352822 26%, #231f1d 58%, #161918 82%, #0e1210 100%);
 }
-:root[data-theme="dark"] .wall-redwood::before { background: linear-gradient(180deg, #0c1110 0%, #17241a 55%, #1f2f20 100%); }
-:root[data-theme="dark"] .wall-redwood::after { background: linear-gradient(180deg, #1c2819 0%, #141d13 55%, #0b110c 100%); }
+:root[data-theme="dark"] .wall-redwood::before {
+  background:
+    radial-gradient(64% 86% at 18% 0%, rgb(5 10 8 / .9), transparent 72%),
+    linear-gradient(180deg, #0b1010 0%, #142018 55%, #1b2a1c 100%);
+}
+:root[data-theme="dark"] .wall-redwood::after {
+  background:
+    radial-gradient(60% 120% at 20% 100%, #33421f 0 20%, transparent 60%),
+    radial-gradient(50% 100% at 80% 100%, #1e2b16 0 25%, transparent 60%),
+    linear-gradient(180deg, #2a3720 0%, #1c2618 55%, #0c130c 100%);
+}
 :root[data-theme="dark"] .wall-macintosh {
   background:
     radial-gradient(circle, rgb(190 196 208 / .3) 1px, transparent 1.5px) 0 0 / 7px 7px,

@@ -91,27 +91,27 @@
   --glass-rim: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 0 0 .5px rgb(255 255 255 / .26), inset 0 -1px 0 rgb(0 0 0 / .05);
   --glass-dispersion: inset 1px 1px 0 rgb(130 220 255 / .14), inset -1px -1px 0 rgb(255 140 220 / .09);
 
-  /* Apple system accent palette, matched one-to-one with the Appearance
-     swatches (light appearance; dark overrides below). */
-  --accent-blue: #0a7cff;
-  --accent-purple: #9a5cf0;
-  --accent-pink: #ff5fa2;
-  --accent-red: #ff453a;
-  --accent-orange: #ff9f0a;
-  --accent-yellow: #ffd60a;
-  --accent-green: #30d158;
-  --accent-graphite: #8e8e93;
+  /* Apple system accent palette sampled from the macOS 27.3 Appearance
+     swatches (Display P3 capture converted to sRGB; dark overrides below). */
+  --accent-blue: #007aff;
+  --accent-purple: #953d96;
+  --accent-pink: #f74f9e;
+  --accent-red: #e0383e;
+  --accent-orange: #f7821b;
+  --accent-yellow: #ffc726;
+  --accent-green: #62ba46;
+  --accent-graphite: #989898;
   --accent: var(--accent-blue);
   --selection: var(--accent-blue);
   --selection-ink: #fff;
-  --accent-blue-rgb: 10 124 255;
-  --accent-purple-rgb: 154 92 240;
-  --accent-pink-rgb: 255 95 162;
-  --accent-red-rgb: 255 69 58;
-  --accent-orange-rgb: 255 159 10;
-  --accent-yellow-rgb: 255 214 10;
-  --accent-green-rgb: 48 209 88;
-  --accent-graphite-rgb: 142 142 147;
+  --accent-blue-rgb: 0 122 255;
+  --accent-purple-rgb: 149 61 150;
+  --accent-pink-rgb: 247 79 158;
+  --accent-red-rgb: 224 56 62;
+  --accent-orange-rgb: 247 130 27;
+  --accent-yellow-rgb: 255 199 38;
+  --accent-green-rgb: 98 186 70;
+  --accent-graphite-rgb: 152 152 152;
   --accent-rgb: var(--accent-blue-rgb);
   --marker: var(--accent);
   --marker-ink: #fff;
@@ -124,13 +124,20 @@
   --hover: rgb(0 0 0 / .055);
   --card: #fff;
   --pane: #f5f5f7;
-  --tint: rgb(10 124 255 / .1);
+  --tint: rgb(0 122 255 / .1);
   --slider-track: rgb(0 0 0 / .14);
-  --settings-canvas: #f5f5f7;
-  --settings-sidebar: rgb(232 232 236 / .88);
-  --settings-card: #fff;
-  --settings-field: rgb(0 0 0 / .06);
-  --settings-search: rgb(0 0 0 / .07);
+  /* Light System Settings sampled from macOS 27.3: white window canvas,
+     #f7f7f7 cards, #ededee sidebar, #e6e7e8 search field, white toolbar
+     capsule. Dark tokens live under [data-theme="dark"]. */
+  --settings-canvas: #fff;
+  --settings-sidebar: #ededee;
+  --settings-card: #f7f7f7;
+  --settings-field: rgb(0 0 0 / .05);
+  --settings-search: rgb(0 0 0 / .035);
+  --settings-divider: rgb(0 0 0 / .05);
+  --settings-capsule: #f8f8f8;
+  --settings-capsule-edge: rgb(0 0 0 / .07);
+  --settings-capsule-shadow: 0 .5px 1.5px rgb(0 0 0 / .1);
   --shadow: 0 6px 22px -12px rgb(0 0 0 / .25);
   --reveal: arrive var(--ease) var(--curve);
 }
@@ -156,14 +163,14 @@
   --glass-dispersion: inset 1px 1px 0 rgb(110 190 255 / .11), inset -1px -1px 0 rgb(255 130 200 / .07);
   --float-shadow: 0 0 0 .5px rgb(0 0 0 / .55), 0 14px 34px -14px rgb(0 0 0 / .7), 0 38px 84px -34px rgb(0 0 0 / .8);
   --modal-shadow: 0 0 0 .5px rgb(0 0 0 / .62), 0 32px 76px -16px rgb(0 0 0 / .74), 0 12px 28px -12px rgb(0 0 0 / .5), 0 2px 8px rgb(0 0 0 / .3);
-  --accent-blue: #0a84ff;
-  --accent-purple: #bf8aff;
-  --accent-pink: #ff6fb0;
-  --accent-red: #ff6961;
-  --accent-orange: #ff9f0a;
-  --accent-yellow: #ffd60a;
-  --accent-green: #30d158;
-  --accent-graphite: #98989d;
+  --accent-blue: #007aff;
+  --accent-purple: #a550a7;
+  --accent-pink: #f74f9e;
+  --accent-red: #ff5257;
+  --accent-orange: #f7821b;
+  --accent-yellow: #ffc601;
+  --accent-green: #62ba46;
+  --accent-graphite: #8c8c8c;
   --accent: var(--accent-blue);
   --selection: var(--accent-blue);
   --ink: #f5f5f7;
@@ -172,16 +179,16 @@
   --hover: rgb(255 255 255 / .075);
   --card: #2c2c2e;
   --pane: #1e1e20;
-  --tint: rgb(10 132 255 / .18);
+  --tint: rgb(0 122 255 / .18);
   --slider-track: rgb(255 255 255 / .16);
-  --accent-blue-rgb: 10 132 255;
-  --accent-purple-rgb: 191 138 255;
-  --accent-pink-rgb: 255 111 176;
-  --accent-red-rgb: 255 105 97;
-  --accent-orange-rgb: 255 159 10;
-  --accent-yellow-rgb: 255 214 10;
-  --accent-green-rgb: 48 209 88;
-  --accent-graphite-rgb: 152 152 157;
+  --accent-blue-rgb: 0 122 255;
+  --accent-purple-rgb: 165 80 167;
+  --accent-pink-rgb: 247 79 158;
+  --accent-red-rgb: 255 82 87;
+  --accent-orange-rgb: 247 130 27;
+  --accent-yellow-rgb: 255 198 1;
+  --accent-green-rgb: 98 186 70;
+  --accent-graphite-rgb: 140 140 140;
   --settings-selected: rgb(54 53 55);
   --settings-selected-ink: #fff;
   /* Sampled from the macOS 27.3 System Settings window on this Mac. */
@@ -190,6 +197,10 @@
   --settings-card: #2b2a2b;
   --settings-field: rgb(255 255 255 / .14);
   --settings-search: rgb(255 255 255 / .18);
+  --settings-divider: rgb(255 255 255 / .055);
+  --settings-capsule: #403f40;
+  --settings-capsule-edge: rgb(255 255 255 / .06);
+  --settings-capsule-shadow: 0 1px 2px rgb(0 0 0 / .22);
   --shadow: 0 8px 26px -13px rgb(0 0 0 / .6);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -231,11 +242,11 @@ svg { display: block; flex-shrink: 0; }
 
 /* Text highlight marker colour (Appearance › 文本高亮标记颜色). */
 ::selection { background: var(--marker); color: var(--marker-ink); }
-:root[data-marker="yellow"] { --marker: #ffd60a; --marker-ink: #1d1d1f; }
-:root[data-marker="green"] { --marker: #30d158; --marker-ink: #1d1d1f; }
-:root[data-marker="blue"] { --marker: #0a84ff; }
-:root[data-marker="pink"] { --marker: #ff5fa2; }
-:root[data-marker="purple"] { --marker: #9a5cf0; }
+:root[data-marker="yellow"] { --marker: var(--accent-yellow); --marker-ink: #1d1d1f; }
+:root[data-marker="green"] { --marker: var(--accent-green); --marker-ink: #1d1d1f; }
+:root[data-marker="blue"] { --marker: var(--accent-blue); }
+:root[data-marker="pink"] { --marker: var(--accent-pink); }
+:root[data-marker="purple"] { --marker: var(--accent-purple); }
 
 /* Simulated display brightness from Control Center. */
 .screen-dim {

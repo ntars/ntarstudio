@@ -676,7 +676,8 @@ async function settings(browser) {
   // Dark tokens sampled from the macOS 27.3 System Settings window.
   await page.emulateMedia({colorScheme:"dark"})
   await find('html[data-theme="dark"]').waitFor()
-  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.settings-list button[aria-current="true"]')).backgroundColor==="rgb(54, 53, 55)")
+  // Active window: the selected sidebar row uses the accent colour, like macOS 27.
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.settings-list button[aria-current="true"]')).backgroundColor==="rgb(0, 122, 255)")
   const dark = await page.evaluate(()=>{
     const css = selector => getComputedStyle(document.querySelector(selector))
     return {
@@ -687,12 +688,32 @@ async function settings(browser) {
     }
   })
   assert.deepEqual(dark,{
-    selected:"rgb(54, 53, 55)", canvas:"rgb(36, 35, 36)",
+    selected:"rgb(0, 122, 255)", canvas:"rgb(36, 35, 36)",
     sidebar:"rgb(40, 39, 41)", card:"rgb(43, 42, 43)"
   })
   await page.emulateMedia({colorScheme:"light"})
   await find('html[data-theme="light"]').waitFor()
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.settings-list button[aria-current="true"]')).backgroundColor==="rgb(0, 122, 255)")
+  // Inactive window: the selection falls back to grey, and returns to accent on focus.
+  await click("[data-dock=terminal]")
+  await find(".win-terminal").waitFor()
   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.settings-list button[aria-current="true"]')).backgroundColor==="rgb(209, 209, 214)")
+  await click(".win-terminal [data-op=close]")
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.settings-list button[aria-current="true"]')).backgroundColor==="rgb(0, 122, 255)")
+  await page.waitForTimeout(320)
+  const lightSettings = await page.evaluate(()=>{
+    const css = selector => getComputedStyle(document.querySelector(selector))
+    return {
+      canvas:css('.win-settings').backgroundColor,
+      sidebar:css('.settings-nav').backgroundColor,
+      card:css('.setting-group').backgroundColor,
+      search:css('.win-settings .settings-search').backgroundColor
+    }
+  })
+  assert.deepEqual(lightSettings,{
+    canvas:"rgb(255, 255, 255)", sidebar:"rgb(237, 237, 238)",
+    card:"rgb(247, 247, 247)", search:"rgba(0, 0, 0, 0.035)"
+  })
   // Toolbar history and pane switching.
   await pane("desktop")
   assert.equal(await find(".win-settings .titlebar h2").textContent(),"桌面与程序坞")
@@ -1084,7 +1105,7 @@ async function polish(browser) {
   assert.ok(Math.abs(chrome.switchSize[0]-35)<.1&&Math.abs(chrome.switchSize[1]-20)<.1,JSON.stringify(chrome.switchSize))
   assert.ok(Math.abs(chrome.knob[0]-16)<.1&&Math.abs(chrome.knob[1]-16)<.1,JSON.stringify(chrome.knob))
   assert.ok(Math.abs(chrome.search-30)<.1,"search height "+chrome.search)
-  assert.equal(chrome.searchBg,"rgba(0, 0, 0, 0.07)")
+  assert.equal(chrome.searchBg,"rgba(0, 0, 0, 0.035)")
   await page.emulateMedia({colorScheme:"dark"})
   await find('html[data-theme="dark"]').waitFor()
   await page.waitForFunction(()=>getComputedStyle(document.querySelector(".win-settings .settings-search")).backgroundColor==="rgba(255, 255, 255, 0.18)")

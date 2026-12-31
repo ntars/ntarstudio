@@ -104,10 +104,10 @@ export function shadeControl() {
 }
 
 const slides = [
-  { art: "park", title: "欢迎来到 Apple Park", desc: "Apple Park，加利福尼亚，库比蒂诺。了解 Apple Park 的设计与历史，领略其独特的自然之美。" },
-  { art: "facade", title: "建筑", desc: "Apple Park 专为漫步与探索而建。创新的设计元素彰显了开放性及其与自然的联结。" },
-  { art: "pond", title: "池塘", desc: "这里树木环绕，水波拍岸，是园区最宁静的一隅。" },
-  { art: "rainbow", title: "彩虹", desc: "彩虹是 Apple Park 最具标志性的景观之一，每个看到的人都心怀喜悦。" }
+  { art: "park", title: "欢迎来到 Apple Park", sub: "加利福尼亚，库比蒂诺" },
+  { art: "facade", title: "建筑", sub: "Apple Park 访客中心" },
+  { art: "pond", title: "池塘", sub: "Apple Park 园区" },
+  { art: "rainbow", title: "彩虹", sub: "Apple Park 园区" }
 ] as const
 
 function glassPreview() {
@@ -115,7 +115,7 @@ function glassPreview() {
     <div class="gp-track">
       ${slides.map((slide, index) => `<figure class="gp-slide gp-${slide.art}" role="tabpanel" aria-label="${slide.title}"${index ? ' aria-hidden="true"' : ""}>
         <span class="gp-scene" aria-hidden="true"><i></i><b></b><em></em></span>
-        <figcaption class="gp-caption"><b>${slide.title}</b><small>${slide.desc}</small></figcaption>
+        <figcaption class="gp-caption"><b>${slide.title}</b><small>${slide.sub}</small></figcaption>
       </figure>`).join("")}
     </div>
     <span class="gp-tools" aria-hidden="true">
