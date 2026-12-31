@@ -1,7 +1,8 @@
 /* Taycho OS design tokens and reset.
    Values follow the macOS 27.3 installation on this Mac: SF Pro / PingFang
    system type, charcoal Liquid Glass in dark appearance, light glass in light
-   appearance, 28pt menu bar, 14pt window corners and 20pt widget tiles. */
+   appearance, 30pt menu bar, 15pt window corners, 52pt Dock icons and 20pt
+   widget tiles at 1600×900. */
 @font-face {
   font-family: Figtree;
   src: url("../../fonts/figtree.woff2") format("woff2");
@@ -37,21 +38,26 @@
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   --unit: 4px;
-  --bar: 28px;
-  --dock-size: clamp(52px, 4.2vw, 66px);
-  --dock-gap: 14px;
-  --reserve: calc(var(--dock-size) + 52px + env(safe-area-inset-bottom));
+  --bar: 30px;
+  --dock-size: clamp(48px, 3.25vw, 52px);
+  --dock-gap: 16px;
+  --dock-pad-top: 17px;
+  --dock-pad-x: 15px;
+  --dock-pad-bottom: 15px;
+  --reserve: calc(var(--dock-size) + var(--dock-pad-top) + var(--dock-pad-bottom) + 18px + env(safe-area-inset-bottom));
   --space: clamp(22px, 2.35vw, 46px);
   --top: calc(var(--bar) + env(safe-area-inset-top));
   --curve: cubic-bezier(.22,.76,.24,1);
   --fast: 150ms;
   --ease: 260ms;
-  --radius: 14px;
+  --radius: 15px;
   --tile-radius: 20px;
-  --float-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 10px 26px -10px rgb(0 0 0 / .22), 0 30px 70px -28px rgb(0 0 0 / .3);
-  --modal-shadow: 0 0 0 .5px rgb(0 0 0 / .12), 0 28px 80px -16px rgb(0 0 0 / .38), 0 8px 24px -8px rgb(0 0 0 / .22);
+  --float-shadow: 0 0 0 .5px rgb(0 0 0 / .12), 0 12px 28px -12px rgb(0 0 0 / .22), 0 34px 74px -30px rgb(0 0 0 / .32);
+  --modal-shadow: 0 0 0 .5px rgb(0 0 0 / .16), 0 32px 72px -16px rgb(0 0 0 / .44), 0 12px 26px -12px rgb(0 0 0 / .28), 0 2px 8px rgb(0 0 0 / .1);
 
-  /* Liquid Glass: level 0 is clearest, 1 the most opaque. */
+  /* Liquid Glass: level 0 is clearest, 1 the most opaque. Tint alphas stay
+     low so the wallpaper shows through; sheen, rim and dispersion layers
+     supply the glass body instead of a milky fill. */
   --glass-level: .5;
   --glass-boost-dock: 0;
   --glass-boost-bar: 0;
@@ -63,21 +69,36 @@
   --frost-rgb: 250 250 252;
   --vellum-rgb: 250 250 252;
   --panel-rgb: 248 248 250;
-  --glass-blur: saturate(180%) blur(calc(34px - 6px * var(--glass-level)));
-  --paper-blur: saturate(150%) blur(28px);
-  --dock-glass: rgb(var(--dock-rgb) / calc(.16 + .34 * var(--glass-level) + .18 * var(--glass-level) * var(--glass-level) + var(--glass-boost-dock)));
-  --bar-glass: rgb(var(--bar-rgb) / calc(.14 + .4 * var(--glass-level) + .16 * var(--glass-level) * var(--glass-level) + var(--glass-boost-bar)));
-  --frost: rgb(var(--frost-rgb) / calc(.5 + .36 * var(--glass-level) + .08 * var(--glass-level) * var(--glass-level) + var(--glass-boost-frost)));
-  --vellum: rgb(var(--vellum-rgb) / calc(.55 + .34 * var(--glass-level) + .06 * var(--glass-level) * var(--glass-level) + var(--glass-boost-vellum)));
-  --panel: rgb(var(--panel-rgb) / calc(.52 + .36 * var(--glass-level) + .08 * var(--glass-level) * var(--glass-level) + var(--glass-boost-panel)));
-  --rim: inset 0 1px 0 rgb(255 255 255 / .72), inset 0 0 0 .5px rgb(0 0 0 / .07);
-  --glass-edge: linear-gradient(120deg, #ffffffd9, #ffffff26 30%, #ffffff66 54%, #ffffff22 78%, #ffffffcc);
+  --glass-blur: saturate(180%) blur(calc(26px - 4px * var(--glass-level)));
+  --paper-blur: saturate(155%) blur(21px);
+  --dock-glass: rgb(var(--dock-rgb) / calc(.06 + .18 * var(--glass-level) + .12 * var(--glass-level) * var(--glass-level) + var(--glass-boost-dock)));
+  --bar-glass: rgb(var(--bar-rgb) / calc(.05 + .18 * var(--glass-level) + .1 * var(--glass-level) * var(--glass-level) + var(--glass-boost-bar)));
+  --pill-glass: rgb(var(--bar-rgb) / calc(.1 + .2 * var(--glass-level) + .1 * var(--glass-level) * var(--glass-level) + var(--glass-boost-bar)));
+  --pill-glass-hover: rgb(var(--bar-rgb) / calc(.16 + .22 * var(--glass-level) + .1 * var(--glass-level) * var(--glass-level) + var(--glass-boost-bar)));
+  --frost: rgb(var(--frost-rgb) / calc(.24 + .26 * var(--glass-level) + .12 * var(--glass-level) * var(--glass-level) + var(--glass-boost-frost)));
+  --vellum: rgb(var(--vellum-rgb) / calc(.27 + .25 * var(--glass-level) + .11 * var(--glass-level) * var(--glass-level) + var(--glass-boost-vellum)));
+  --panel: rgb(var(--panel-rgb) / calc(.22 + .28 * var(--glass-level) + .14 * var(--glass-level) * var(--glass-level) + var(--glass-boost-panel)));
+  --rim: inset 0 1px 0 rgb(255 255 255 / .72), inset 0 0 0 .5px rgb(0 0 0 / .07), inset 0 -1px 0 rgb(255 255 255 / .2), inset 1px 0 0 rgb(120 210 255 / .12), inset -1px 0 0 rgb(255 140 210 / .08);
+  --glass-edge: linear-gradient(115deg, #ffffffe0, #ffffff26 26%, #bfefff33 44%, #ffc8ec2e 58%, #ffffff22 76%, #ffffffd9);
   --glass-glint: #ffffffee;
   --glass-mask: linear-gradient(var(--white) 0 0);
   --glass-reflection: #ffffff2b;
+  --glass-sheen: linear-gradient(150deg, rgb(255 255 255 / .2) 0%, rgb(255 255 255 / .05) 28%, rgb(255 255 255 / 0) 54%, rgb(255 255 255 / .04) 78%, rgb(255 255 255 / .1) 100%);
+  --glass-rim: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 0 0 .5px rgb(255 255 255 / .26), inset 0 -1px 0 rgb(0 0 0 / .05);
+  --glass-dispersion: inset 1px 1px 0 rgb(130 220 255 / .14), inset -1px -1px 0 rgb(255 140 220 / .09);
 
-  --accent: #0a6de6;
-  --selection: #0a6de6;
+  /* Apple system accent palette, matched one-to-one with the Appearance
+     swatches (light appearance; dark overrides below). */
+  --accent-blue: #0a7cff;
+  --accent-purple: #9a5cf0;
+  --accent-pink: #ff5fa2;
+  --accent-red: #ff453a;
+  --accent-orange: #ff9f0a;
+  --accent-yellow: #ffd60a;
+  --accent-green: #30d158;
+  --accent-graphite: #8e8e93;
+  --accent: var(--accent-blue);
+  --selection: var(--accent-blue);
   --selection-ink: #fff;
   --ink: #1d1d1f;
   --muted: #6e6e73;
@@ -85,7 +106,7 @@
   --hover: rgb(0 0 0 / .055);
   --card: #fff;
   --pane: #f5f5f7;
-  --tint: rgb(10 109 230 / .1);
+  --tint: rgb(10 124 255 / .1);
   --slider-track: rgb(0 0 0 / .14);
   --settings-canvas: #f5f5f7;
   --settings-sidebar: rgb(232 232 236 / .88);
@@ -103,18 +124,29 @@
   --frost-rgb: 36 36 40;
   --vellum-rgb: 42 42 46;
   --panel-rgb: 36 36 40;
-  --glass-boost-dock: .08;
-  --glass-boost-bar: .1;
-  --glass-boost-frost: .04;
-  --glass-boost-vellum: .02;
-  --glass-boost-panel: .06;
-  --rim: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 .5px rgb(255 255 255 / .07);
-  --glass-edge: linear-gradient(120deg, #ffffff80, #ffffff10 28%, #ffffff24 55%, #ffffff0d 80%, #ffffff70);
+  --glass-boost-dock: .06;
+  --glass-boost-bar: .08;
+  --glass-boost-frost: .05;
+  --glass-boost-vellum: .04;
+  --glass-boost-panel: .05;
+  --rim: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 0 0 .5px rgb(255 255 255 / .08), inset 0 -1px 0 rgb(0 0 0 / .3), inset 1px 0 0 rgb(110 190 255 / .1), inset -1px 0 0 rgb(255 130 200 / .07);
+  --glass-edge: linear-gradient(115deg, #ffffff90, #ffffff14 28%, #7fd0ff33 46%, #ff9edb2e 60%, #ffffff0d 80%, #ffffff78);
   --glass-reflection: #ffffff17;
-  --float-shadow: 0 0 0 .5px rgb(0 0 0 / .55), 0 12px 32px -12px rgb(0 0 0 / .7), 0 36px 90px -34px rgb(0 0 0 / .8);
-  --modal-shadow: 0 0 0 .5px rgb(0 0 0 / .7), 0 32px 90px -16px rgb(0 0 0 / .78), 0 8px 24px -8px rgb(0 0 0 / .5);
-  --accent: #0a84ff;
-  --selection: #0a70e8;
+  --glass-sheen: linear-gradient(150deg, rgb(255 255 255 / .12) 0%, rgb(255 255 255 / .03) 30%, rgb(255 255 255 / 0) 58%, rgb(255 255 255 / .02) 80%, rgb(255 255 255 / .06) 100%);
+  --glass-rim: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 .5px rgb(255 255 255 / .09), inset 0 -1px 0 rgb(0 0 0 / .28);
+  --glass-dispersion: inset 1px 1px 0 rgb(110 190 255 / .11), inset -1px -1px 0 rgb(255 130 200 / .07);
+  --float-shadow: 0 0 0 .5px rgb(0 0 0 / .55), 0 14px 34px -14px rgb(0 0 0 / .7), 0 38px 84px -34px rgb(0 0 0 / .8);
+  --modal-shadow: 0 0 0 .5px rgb(0 0 0 / .68), 0 34px 78px -16px rgb(0 0 0 / .76), 0 12px 28px -12px rgb(0 0 0 / .52);
+  --accent-blue: #0a84ff;
+  --accent-purple: #bf8aff;
+  --accent-pink: #ff6fb0;
+  --accent-red: #ff6961;
+  --accent-orange: #ff9f0a;
+  --accent-yellow: #ffd60a;
+  --accent-green: #30d158;
+  --accent-graphite: #98989d;
+  --accent: var(--accent-blue);
+  --selection: var(--accent-blue);
   --ink: #f5f5f7;
   --muted: #a1a1a6;
   --line: rgb(255 255 255 / .1);
@@ -155,21 +187,13 @@ svg { display: block; flex-shrink: 0; }
 @supports (height: 100dvh) { #root { height: 100dvh; } }
 @keyframes arrive { from { opacity: 0; transform: translateY(7px) scale(.985); } }
 
-/* Accent colours from the macOS 27 Appearance pane. "multicolor" keeps the
-   system blue; the other eight follow Apple's accent palette. */
-:root[data-accent="blue"] { --accent: #0a6de6; --selection: #0a6de6; }
-:root[data-accent="purple"] { --accent: #8a54d6; --selection: #8a54d6; }
-:root[data-accent="pink"] { --accent: #d6408a; --selection: #d6408a; }
-:root[data-accent="red"] { --accent: #d93a3a; --selection: #d93a3a; }
-:root[data-accent="orange"] { --accent: #d97706; --selection: #d97706; }
-:root[data-accent="yellow"] { --accent: #b58900; --selection: #c29300; --selection-ink: #1d1d1f; }
-:root[data-accent="green"] { --accent: #2a9d46; --selection: #2a9d46; }
-:root[data-accent="graphite"] { --accent: #6e6e73; --selection: #6e6e73; }
-:root[data-theme="dark"][data-accent="blue"] { --accent: #0a84ff; --selection: #0a70e8; }
-:root[data-theme="dark"][data-accent="purple"] { --accent: #bf8aff; --selection: #9a5cf0; }
-:root[data-theme="dark"][data-accent="pink"] { --accent: #ff6fb0; --selection: #e1539c; }
-:root[data-theme="dark"][data-accent="red"] { --accent: #ff6961; --selection: #e5484d; }
-:root[data-theme="dark"][data-accent="orange"] { --accent: #ff9f0a; --selection: #d97a06; }
-:root[data-theme="dark"][data-accent="yellow"] { --accent: #ffd60a; --selection: #e5b800; --selection-ink: #1d1d1f; }
-:root[data-theme="dark"][data-accent="green"] { --accent: #30d158; --selection: #26a641; }
-:root[data-theme="dark"][data-accent="graphite"] { --accent: #98989d; --selection: #7c7c82; }
+/* "multicolor" keeps the system blue; the other eight share the same Apple
+   values as the swatches in the Appearance pane. */
+:root[data-accent="blue"] { --accent: var(--accent-blue); --selection: var(--accent-blue); }
+:root[data-accent="purple"] { --accent: var(--accent-purple); --selection: var(--accent-purple); }
+:root[data-accent="pink"] { --accent: var(--accent-pink); --selection: var(--accent-pink); }
+:root[data-accent="red"] { --accent: var(--accent-red); --selection: var(--accent-red); }
+:root[data-accent="orange"] { --accent: var(--accent-orange); --selection: var(--accent-orange); }
+:root[data-accent="yellow"] { --accent: var(--accent-yellow); --selection: var(--accent-yellow); --selection-ink: #1d1d1f; }
+:root[data-accent="green"] { --accent: var(--accent-green); --selection: var(--accent-green); }
+:root[data-accent="graphite"] { --accent: var(--accent-graphite); --selection: var(--accent-graphite); }

@@ -15,7 +15,7 @@ import { Tour } from "./apps/tour.ts"
 import { interactDemo } from "./apps/demos.ts"
 import { projectApp } from "./apps/projects.ts"
 import { githubApp } from "./apps/github.ts"
-import { aboutApp, mailApp, systemApp } from "./apps/profile.ts"
+import { aboutApp, email, mailApp, systemApp } from "./apps/profile.ts"
 import { terminalApp } from "./apps/terminal.ts"
 import { calendarApp } from "./apps/date.ts"
 import { settingsApp, wallpaperApp } from "./apps/settings.ts"
@@ -83,7 +83,9 @@ function act(action: string) {
     case "desktop": space.showDesktop(); break
     case "left": case "right": space.arrange(action); break
     case "scenery": observation.show(); break
-    case "clock": case "widgets": case "shortcuts": case "projectIcons": savePrefs({[action]:!prefs[action]}); break
+    case "copyLink": void copyValue(location.href, notify); break
+    case "copyEmail": void copyValue(email, notify); break
+    case "clock": case "widgets": case "shortcuts": case "projectIcons": case "barBackground": savePrefs({[action]:!prefs[action]}); break
   }
 }
 document.addEventListener("click", event => {

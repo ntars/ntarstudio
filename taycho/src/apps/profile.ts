@@ -3,7 +3,7 @@ import { featured, snapshot } from "../content/projects.ts"
 import { icon, wordmark, projectIcon, type Glyph } from "../icons.ts"
 import { avatar, external } from "../ui.ts"
 
-const email = "ntarsx@163.com"
+export const email = "ntarsx@163.com"
 const contacts: [string, string][] = [
   ["电子邮箱", email], ["备用邮箱", "ntars@qq.com"], ["QQ", "3933361415"], ["微信", "Ntarsv"]
 ]

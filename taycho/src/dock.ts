@@ -17,30 +17,44 @@ export function bindDock() {
       if (!bar.hasAttribute("data-tracking")) return
       bar.removeAttribute("data-tracking")
       bar.style.removeProperty("--shine")
-      if (bar === dock) for (const item of slots) {
-        for (const key of ["--zoom", "--spread", "--lift", "--clearance"]) item.style.removeProperty(key)
+      if (bar === dock) {
+        bar.style.removeProperty("--dock-grow")
+        document.documentElement.classList.remove("dock-tracking")
+        for (const item of slots) {
+          for (const key of ["--zoom", "--spread", "--lift", "--clearance"]) item.style.removeProperty(key)
+        }
       }
     }
     const draw = () => {
       next = 0
       const bounds = bar.getBoundingClientRect()
       const offset = x - bounds.left
-      const items = bar === dock ? slots.filter(b => b.offsetWidth).map(button => ({
-        button, width: button.offsetWidth, distance: button.offsetLeft + button.offsetWidth/2 - offset
-      })) : []
+      const items = bar === dock ? slots.filter(b => b.offsetWidth).map(button => {
+        const width = button.offsetWidth
+        return { button, width, distance: button.offsetLeft + width/2 - offset }
+      }) : []
       bar.setAttribute("data-tracking","")
+      if (bar === dock) document.documentElement.classList.add("dock-tracking")
       if (!solidOn()) bar.style.setProperty("--shine", Math.round(offset) + "px")
+      let grow = 0
       for (const {button, width, distance} of items) {
-        const t = Math.min(1,Math.abs(distance)/(width * 2.45))
+        // Cosine falloff with zero slope under the pointer and at the edge.
+        const t = Math.min(1, Math.abs(distance) / (width * 2.55))
         const weight = (1 + Math.cos(Math.PI * t)) / 2
-        const growth = Math.min(15,width * .24) * weight
-        const rise = growth * .36
-        const shift = Math.sin(t * Math.PI) * Math.sign(distance) * width * .10
+        // The hovered tile reaches the macOS 27 large-tile size (102pt).
+        const growth = Math.max(0, 102 - width) * weight
+        const rise = growth * .14
+        const shift = Math.sin(t * Math.PI) * Math.sign(distance) * width * .08
+        const clearance = growth + rise
+        grow = Math.max(grow, clearance)
         button.style.setProperty("--zoom", (1 + growth / width).toFixed(4))
         button.style.setProperty("--lift", (-rise).toFixed(2) + "px")
         button.style.setProperty("--spread", shift.toFixed(2) + "px")
-        button.style.setProperty("--clearance", Math.ceil(growth + rise) + "px")
+        button.style.setProperty("--clearance", Math.ceil(clearance + 6) + "px")
       }
+      // The plate stretches upward to hug the enlarged tiles while its
+      // bottom edge stays anchored above the screen edge.
+      if (bar === dock) bar.style.setProperty("--dock-grow", Math.ceil(grow) + "px")
     }
     bar.addEventListener("pointermove", event => {
       if (event.pointerType === "touch" || !precise.matches || motionOff()) return

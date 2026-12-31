@@ -5,7 +5,7 @@
   --system-tile: #2f5e9e;
 }
 .floating {
-  --g: 20px; border: 0; background: var(--panel); color: var(--ink);
+  --g: 20px; border: 0; background: var(--panel); background-image: var(--glass-sheen); color: var(--ink);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   border-radius: 14px; box-shadow: var(--rim), var(--modal-shadow);
   scrollbar-width: thin; overscroll-behavior: contain; overflow: auto;

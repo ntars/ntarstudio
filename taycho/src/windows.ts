@@ -32,12 +32,11 @@ function frame(id: AppId) {
   el.setAttribute("aria-labelledby", id + "-title")
   el.innerHTML = `<header class="titlebar">
     <div class="lights">
-      <button data-op="close" aria-label="关闭" title="关闭">${icon("close", 10)}</button>
-      <button data-op="min" aria-label="最小化" title="最小化">${icon("minus", 11)}</button>
-      <button data-op="max" aria-label="最大化" title="最大化">${icon("expand", 10)}</button>
+      <button data-op="close" aria-label="关闭" title="关闭">${icon("close", 9)}</button>
+      <button data-op="min" aria-label="最小化" title="最小化">${icon("minus", 10)}</button>
+      <button data-op="max" aria-label="最大化" title="最大化">${icon("expand", 9)}</button>
     </div>
     <h2 id="${id}-title">${appNames[id]}</h2>
-    <button class="arrange" data-panel="windows" title="窗口管理" aria-label="窗口管理">${icon("windows", 17)}</button>
   </header>
   <div class="app-body"></div>
   ${["w","n","e","s","sw","nw","se","ne"].map(side => `<i class="grip" data-edge="${side}" aria-hidden="true"></i>`).join("")}`
@@ -102,7 +101,7 @@ export class Workspace {
     if (btn.title !== label) {
       btn.title = label
       btn.setAttribute("aria-label", label)
-      btn.innerHTML = icon(win.placement === "max" ? "restore" : "expand", 10)
+      btn.innerHTML = icon(win.placement === "max" ? "restore" : "expand", 9)
     }
   }
 

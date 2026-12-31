@@ -7,7 +7,7 @@ import { avatar, qs } from "../ui.ts"
 const toggles = {
   projectIcons: ["展开桌面项目图标", "grid"],
   widgets: ["小组件", "windows"], shortcuts: ["桌面快捷方式", "folder"],
-  clock: ["桌面时钟", "focus"], hour12: ["12 小时制", "sun"],
+  clock: ["桌面时钟", "focus"], barBackground: ["显示菜单栏背景", "menu"], hour12: ["12 小时制", "sun"],
   reduce: ["减弱动态效果", "activity"], solid: ["降低透明度", "layers"], contrast: ["提高对比度", "contrast"]
 } as const
 type Toggle = keyof typeof toggles
@@ -270,7 +270,7 @@ export const settingsApp: App = ({ el, notify }) => {
         </section>
         <section data-settings-section="desktop" aria-labelledby="settings-desktop">
           <h3 id="settings-desktop">桌面与时间</h3>
-          <div class="setting-group">${toggleRow("projectIcons")}${toggleRow("widgets")}${toggleRow("shortcuts")}${toggleRow("clock")}${toggleRow("hour12")}</div>
+          <div class="setting-group">${toggleRow("projectIcons")}${toggleRow("widgets")}${toggleRow("shortcuts")}${toggleRow("clock")}${toggleRow("barBackground")}${toggleRow("hour12")}</div>
         </section>
         <section data-settings-section="access" aria-labelledby="settings-access">
           <h3 id="settings-access">辅助功能</h3>

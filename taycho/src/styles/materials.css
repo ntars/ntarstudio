@@ -4,41 +4,54 @@
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
 }
 :root[data-material="glass"] :is(.dock, .stack-toggle)::before {
-  background: radial-gradient(ellipse 95px 90px at var(--shine, -150px) 0%, var(--glass-reflection), transparent);
+  background: radial-gradient(ellipse 110px 100px at var(--shine, -150px) 0%, var(--glass-reflection), transparent);
   opacity: 0; transition: opacity .22s ease-out;
 }
 :root[data-material="glass"] :is(.dock, .stack-toggle)[data-tracking]::before { opacity: 1; }
 @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
   :root[data-material="glass"] :is(.dock, .stack-toggle)::after {
     padding: 1px;
-    background: radial-gradient(ellipse 96px 88px at var(--shine, -150px) 0%, var(--glass-glint), transparent), var(--glass-edge);
+    background:
+      radial-gradient(ellipse 110px 96px at var(--shine, -150px) 0%, var(--glass-glint), transparent),
+      var(--glass-edge);
     -webkit-mask: var(--glass-mask) content-box, var(--glass-mask);
     -webkit-mask-composite: xor;
     mask: var(--glass-mask) content-box, var(--glass-mask);
     mask-composite: exclude;
   }
 }
+/* The glass layers are static gradients and inset shadows: no animated
+   filters, so reduced-motion and low-power devices keep the same crisp
+   silhouette while `data-material="solid"` removes blur entirely. */
 :root[data-material="solid"] {
   --glass-blur: none;
   --paper-blur: none;
+  --glass-sheen: none;
+  --glass-dispersion: none;
+  --glass-rim: inset 0 0 0 1px var(--line);
   --dock-glass: var(--pane);
   --bar-glass: var(--pane);
+  --pill-glass: var(--pane);
+  --pill-glass-hover: var(--pane);
   --panel: var(--card);
   --frost: var(--pane);
   --vellum: var(--card);
   --rim: inset 0 0 0 1px var(--line);
   --stack-fill: var(--pane);
   --dock-divider: var(--muted);
-  --tooltip-ink: var(--pane);
+  --tooltip-bg: var(--pane);
+  --tooltip-fg: var(--ink);
   --indicator-shadow: none;
   --toast-ink: var(--pane);
   --observation-hint: var(--pane);
 }
 :root[data-material="solid"] :is(.dock, .bar-tour) {
   box-shadow: inset 0 0 0 1px var(--line);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 :root[data-material="solid"] .dock button > i { background: var(--ink); }
 :root[data-material="solid"] .desktop-clock { text-shadow: none; }
+:root[data-material="solid"] :is(.widget, .floating, .tooltip) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[data-contrast="more"] {
   --ink: #07172e;
   --muted: #2b3a4d;
@@ -65,4 +78,8 @@
 [data-contrast="more"] :is(.project-caption, .shortcuts button > span:last-child) {
   background: var(--caption-plate); box-shadow: 0 0 0 3px var(--caption-plate);
   border-radius: 4px; text-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock { transition: none; }
+  :root[data-material="glass"] :is(.dock, .stack-toggle)::before { transition: none; }
 }

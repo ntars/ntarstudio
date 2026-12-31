@@ -1,7 +1,7 @@
 /* Window chrome, window controls and snap previews. */
 :root {
   --window-edge: .5px solid rgb(0 0 0 / .14);
-  --window-focus: 2px solid var(--accent);
+  --titlebar-line: rgb(0 0 0 / .08);
   --window-bg: rgb(255 255 255 / .97);
   --close-light: #ff5f57;
   --light-shadow: inset 0 0 0 .5px rgb(0 0 0 / .18);
@@ -9,12 +9,13 @@
   --maximize-light: #28c840;
   --light-label: rgb(0 0 0 / .52);
   --inactive-light: rgb(0 0 0 / .17);
-  --snap-fill: rgb(10 109 230 / .16);
+  --snap-fill: rgb(10 124 255 / .16);
   --snap-edge: 2px solid rgb(255 255 255 / .85);
   --toast-ink: rgb(30 30 34 / .92);
 }
 :root[data-theme="dark"] {
   --window-edge: .5px solid rgb(255 255 255 / .14);
+  --titlebar-line: rgb(255 255 255 / .08);
   --window-bg: rgb(30 30 32 / .96);
   --light-shadow: inset 0 0 0 .5px rgb(0 0 0 / .3);
   --light-label: rgb(0 0 0 / .62);
@@ -38,24 +39,23 @@
 }
 .window[data-departing] { pointer-events: none; }
 .window.front { box-shadow: var(--modal-shadow); }
-.window:focus-visible { outline: var(--window-focus); outline-offset: 1px; }
+.window:focus-visible { outline: var(--window-edge); outline-offset: 0; }
 .window[data-placement="max"] { border-radius: var(--radius); }
 .app-body { flex: 1; position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .titlebar {
-  --caption: 48px;
+  --caption: 38px;
   display: flex; align-items: center; justify-content: center;
   height: var(--caption); flex-shrink: 0; position: relative; z-index: 2;
-  background: transparent; border-bottom: .5px solid var(--line);
+  background: transparent; border-bottom: .5px solid var(--titlebar-line);
   cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
 }
 .titlebar:active { cursor: grabbing; }
 .titlebar h2 { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
-.win-system .titlebar h2 { font-size: 14px; letter-spacing: 0; }
-.lights { position: absolute; left: 13px; display: flex; align-items: center; gap: 0; }
-.lights button { width: 28px; height: 34px; position: relative; border-radius: 6px; }
+.lights { position: absolute; left: 12px; display: flex; align-items: center; gap: 0; }
+.lights button { width: 23px; height: 34px; position: relative; border-radius: 6px; }
 .lights button::before {
   content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: 12px; height: 12px; border-radius: 50%;
+  width: 13px; height: 13px; border-radius: 50%;
   background: var(--close-light); box-shadow: var(--light-shadow);
 }
 .lights [data-op="min"]::before { background: var(--minimize-light); }
@@ -63,8 +63,6 @@
 .lights svg { position: relative; color: var(--light-label); opacity: 0; stroke-width: 3.2; }
 .lights:is(:hover, :focus-within) svg { opacity: .9; }
 .window:not(.front) .lights:not(:hover) button::before { background: var(--inactive-light); box-shadow: none; }
-.arrange { position: absolute; right: 10px; width: 34px; height: 32px; color: var(--muted); border-radius: 8px; }
-.arrange:hover { background: var(--hover); }
 .grip { position: absolute; z-index: 3; touch-action: none; }
 [data-placement="max"] .grip { display: none; }
 [data-edge="n"], [data-edge="s"] { left: 16px; right: 16px; height: 5px; cursor: ns-resize; }
@@ -90,9 +88,9 @@
 }
 #toast:empty { opacity: 0; transform: translate(-50%, 10px); }
 @media (pointer: coarse) {
-  .titlebar { --caption: 52px; }
-  .lights { left: 5px; }
-  .lights button, .arrange { width: 44px; height: 44px; }
+  .titlebar { --caption: 44px; }
+  .lights { left: 6px; }
+  .lights button { width: 44px; height: 44px; }
   .lights button::before { width: 20px; height: 20px; }
   .lights svg { opacity: .86; width: 13px; height: 13px; }
 }

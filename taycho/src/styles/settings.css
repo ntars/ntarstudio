@@ -256,15 +256,15 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 }
 .accent-choice i { display: block; width: 19px; height: 19px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .22); }
 .accent-choice[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--selection); }
-.accent-blue i { background: #0a7cff; }
-.accent-purple i { background: #9a5cf0; }
-.accent-pink i { background: #ff5fa2; }
-.accent-red i { background: #ff453a; }
-.accent-orange i { background: #ff9f0a; }
-.accent-yellow i { background: #ffd60a; }
-.accent-green i { background: #30d158; }
-.accent-graphite i { background: #8e8e93; }
-.accent-multicolor i { background: conic-gradient(#ff453a, #ff9f0a, #ffd60a, #30d158, #64d2ff, #5e5ce6, #bf5af2, #ff375f, #ff453a); }
+.accent-blue i { background: var(--accent-blue); }
+.accent-purple i { background: var(--accent-purple); }
+.accent-pink i { background: var(--accent-pink); }
+.accent-red i { background: var(--accent-red); }
+.accent-orange i { background: var(--accent-orange); }
+.accent-yellow i { background: var(--accent-yellow); }
+.accent-green i { background: var(--accent-green); }
+.accent-graphite i { background: var(--accent-graphite); }
+.accent-multicolor i { background: conic-gradient(var(--accent-red), var(--accent-orange), var(--accent-yellow), var(--accent-green), #64d2ff, #5e5ce6, #bf5af2, var(--accent-pink), var(--accent-red)); }
 
 /* Wallpaper cards and the macOS 27 gallery. */
 .wall-current {

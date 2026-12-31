@@ -1,6 +1,6 @@
 :root {
   --stack-ink: #fff;
-  --stack-fill: rgb(14 27 48 / calc(.4 + .48 * var(--glass-level)));
+  --stack-fill: rgb(18 24 42 / calc(.26 + .32 * var(--glass-level)));
   --stack-shadow: 0 4px 15px -5px #0616325e, inset 0 1px #ffffff82, inset 0 0 0 1px #ffffff2e;
   --stack-halo: 0 2px 5px #06143240, 0 0 0 1px #ffffff47;
   --caption-shadow: 0 1px 2px #030e22, 0 0 5px #061225ee, 0 1px 10px #001331b3;
@@ -19,10 +19,11 @@
   position: relative; z-index: 1; min-height: 42px; border-radius: 24px;
   padding: 7px 15px 7px 11px; gap: 9px; pointer-events: auto;
   font-size: 13px; line-height: 1.4; font-weight: 530; letter-spacing: .025em;
-  background: var(--stack-fill); color: var(--stack-ink); box-shadow: var(--stack-shadow); text-shadow: var(--bar-caption);
+  background: var(--stack-fill); background-image: var(--glass-sheen); color: var(--stack-ink); box-shadow: var(--stack-shadow); text-shadow: var(--bar-caption);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  transition: transform var(--ease) var(--curve);
+  transition: transform var(--ease) var(--curve), opacity var(--fast);
 }
+.dock-tracking .stack-toggle { opacity: 0; pointer-events: none; }
 .stack-toggle > svg {
   transform: rotate(180deg); transition: transform .28s var(--curve); stroke-width: 2.4;
 }

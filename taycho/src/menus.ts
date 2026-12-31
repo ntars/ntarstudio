@@ -20,7 +20,7 @@ const tour = item("data-tour", "作品漫游")
 const launcher = item('data-open="launcher"', "启动台")
 const scenery = action("scenery", "观景模式")
 const search = action("search", "搜索", cmd)
-const visibility = (key: "clock" | "widgets" | "shortcuts", label: string) =>
+const visibility = (key: "clock" | "widgets" | "shortcuts" | "barBackground", label: string) =>
   action(key, label, "", prefs[key])
 
 function stackAction() {
@@ -39,13 +39,14 @@ function windows(space: Workspace) {
 }
 export function menu(id: string, space: Workspace) {
   switch (id) {
-    case "brand": return open("system")+divider+open("about")+open("mail")+tour+divider+open("settings")+scenery
-    case "desktop": return (space.top ? action("minimize","最小化")+action("desktop","显示桌面")+divider : "")+
-      launcher + search + tour + divider + open("projects")+open("github")
+    case "brand": return open("system")+divider+tour+scenery+divider+open("settings")
+    case "file": return open("projects")+open("github")+open("about")+open("mail")+divider+
+      (space.top ? action("close","关闭窗口","Esc")+divider : "")+action("desktop","显示桌面")
+    case "edit": return search+divider+action("copyLink","复制页面链接")+action("copyEmail","复制联系邮箱")
     case "context": return stackAction() + divider + launcher + search + tour + divider + scenery + open("wallpapers") + open("settings")
-    case "view": return stackAction()+divider+visibility("widgets","小组件")+visibility("shortcuts","桌面快捷方式")+visibility("clock","桌面时钟")+
+    case "view": return stackAction()+divider+visibility("widgets","小组件")+visibility("shortcuts","桌面快捷方式")+visibility("clock","桌面时钟")+visibility("barBackground","显示菜单栏背景")+
       divider+scenery+open("wallpapers")+open("settings")
-    case "go": return apps.slice(0,6).map(open).join("")
+    case "go": return apps.slice(0,6).map(open).join("")+divider+open("wallpapers")+open("settings")
     case "windows": return windows(space)
     case "help": return action("guide","使用指南")+open("mail")+divider+open("system")
     case "network": return networkStatus()
@@ -101,8 +102,8 @@ export function guidePage() {
       <div><dt>收起当前界面</dt><dd><kbd>Esc</kbd> 或点关闭按钮</dd></div>
       <div><dt>桌面项目图标</dt><dd>点程序坞上方的「展开项目」<br>方向键选择，按 Esc 收起</dd></div>
       <div><dt>作品漫游</dt><dd>左右方向键或滑动翻页</dd></div>
-      <div><dt>排列窗口</dt><dd>拖动标题栏至桌面边缘<br>小屏设备始终全屏显示</dd></div>
-      <div><dt>切换窗口</dt><dd>点标题栏右上角的窗口按钮</dd></div>
+      <div><dt>排列窗口</dt><dd>拖动标题栏至桌面边缘<br>双击标题栏最大化，小屏设备始终全屏显示</dd></div>
+      <div><dt>切换窗口</dt><dd>通过程序坞或菜单栏「窗口」菜单<br>切换、最小化与排列窗口</dd></div>
       <div><dt>观景模式</dt><dd>双击空白处或从控制中心进入<br>左右键切换光照，轻点退出</dd></div>
     </dl>
     <footer>${launcher}${tour}</footer>`
