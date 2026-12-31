@@ -45,6 +45,18 @@
   --tooltip-shadow: 0 0 0 .5px rgb(255 255 255 / .14), 0 10px 28px -6px rgb(0 0 0 / .55);
   --desktop-focus: 0 0 0 3px rgb(255 255 255 / .75);
 }
+/* Light natural wallpapers (and redwood) have dark canopies, so the menu bar
+   keeps white lettering in light appearance. */
+:root[data-theme="light"][data-wall="redwood"],
+:root[data-theme="light"][data-wall="bridge"],
+:root[data-theme="light"][data-wall="golden"],
+:root[data-theme="light"][data-wall="dawn"],
+:root[data-theme="light"][data-wall="snow"],
+:root[data-theme="light"][data-wall="night"] {
+  --bar-ink: #fff;
+  --bar-caption: 0 1px 2px rgb(0 0 0 / .5), 0 0 10px rgb(0 0 0 / .28);
+  --bar-hover: rgb(255 255 255 / .14);
+}
 /* The two light dynamic papers need dark clock lettering to stay legible. */
 :root[data-theme="light"][data-wall="celosia"],
 :root[data-theme="light"][data-wall="macintosh"] {
@@ -58,7 +70,17 @@
 }
 :root[data-wall="celosia"] { --browser-chrome: #e8e1d5; }
 :root[data-wall="tahoe"] { --browser-chrome: #8fc0dd; }
-:root[data-wall="iridescence"] { --browser-chrome: #d58cc6; }
+:root[data-wall="redwood"] { --browser-chrome: #b96f4a; }
+:root { --wall-tint-rgb: 207 184 151; }
+:root[data-wall="celosia"] { --wall-tint-rgb: 207 184 151; }
+:root[data-wall="tahoe"] { --wall-tint-rgb: 88 146 212; }
+:root[data-wall="redwood"] { --wall-tint-rgb: 176 98 66; }
+:root[data-wall="macintosh"] { --wall-tint-rgb: 190 194 202; }
+:root[data-wall="bridge"] { --wall-tint-rgb: 214 130 96; }
+:root[data-wall="golden"] { --wall-tint-rgb: 204 138 104; }
+:root[data-wall="dawn"] { --wall-tint-rgb: 130 152 190; }
+:root[data-wall="snow"] { --wall-tint-rgb: 130 176 214; }
+:root[data-wall="night"] { --wall-tint-rgb: 48 66 110; }
 :root[data-wall="macintosh"] { --browser-chrome: #d6d8dd; }
 :root[data-wall="bridge"] { --browser-chrome: #6f4a56; }
 :root[data-wall="golden"] { --browser-chrome: #6f4a48; }
@@ -75,6 +97,8 @@
   filter: brightness(calc(1 - var(--shade, 0)));
 }
 [data-wall="night"] .wallpaper { background: var(--night-sky); }
+:root[data-fit="fit"] .wallpaper { background: #000; }
+:root[data-fit="fit"] .wallpaper canvas { inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 
 .menubar, #desktop, .dock { user-select: none; -webkit-user-select: none; }
 .menubar { color: var(--bar-ink); }
@@ -84,21 +108,24 @@
 .menubar {
   display: flex; justify-content: space-between; align-items: center;
   position: absolute; top: 0; left: 0; right: 0; z-index: 30;
-  height: var(--top);
+  height: calc(var(--bar) + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) max(env(safe-area-inset-right), 16px) 0 max(env(safe-area-inset-left), 12px);
   font-size: 13.5px; font-weight: 500; line-height: 1.25; letter-spacing: -.005em;
   text-shadow: var(--bar-caption);
   background: transparent; box-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
-  transition: background-color var(--fast), box-shadow var(--fast);
+  transition: transform .22s var(--curve), background-color var(--fast), box-shadow var(--fast);
 }
+:root[data-bar-autohide="on"] { --top: env(safe-area-inset-top); }
+:root[data-bar-autohide="on"] .menubar { transform: translateY(-100%); }
+:root[data-bar-autohide="on"] .menubar:is(:hover, :focus-within, .peek) { transform: none; }
 /* macOS 27 hides the menu bar background by default. The Appearance toggle
    (and solid/contrast fallbacks) bring the frosted bar back. */
 :root[data-bar="show"] .menubar,
 :root[data-material="solid"] .menubar,
 :root[data-contrast="more"] .menubar {
   background: var(--bar-glass);
-  background-image: var(--glass-sheen);
+  background-image: var(--glass-tint-layer), var(--glass-sheen);
   box-shadow: var(--bar-line);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
 }
@@ -145,7 +172,7 @@
   font-size: 12.5px; font-weight: 500; letter-spacing: -.005em; border-radius: 999px;
   color: inherit; text-shadow: inherit;
   background-color: var(--pill-glass);
-  background-image: var(--glass-sheen);
+  background-image: var(--glass-tint-layer), var(--glass-sheen);
   box-shadow: var(--glass-rim), var(--glass-dispersion), 0 2px 7px -3px rgb(0 0 0 / .3);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   transition: background-color var(--fast), box-shadow var(--fast);
@@ -182,10 +209,11 @@
   border-radius: var(--tile-radius);
   box-shadow: var(--float-shadow), var(--glass-rim), var(--glass-dispersion);
   -webkit-backdrop-filter: var(--paper-blur); backdrop-filter: var(--paper-blur);
+  filter: var(--widget-filter, none);
 }
 .profile-widget {
-  padding: var(--pad); justify-content: stretch; background: var(--frost);
-  background-image: var(--glass-sheen);
+  padding: var(--pad); justify-content: stretch; background-color: var(--frost);
+  background-image: var(--glass-tint-layer), var(--glass-sheen);
   transition: box-shadow var(--ease), transform var(--ease) var(--curve);
 }
 .profile-widget:hover {
@@ -206,7 +234,7 @@
 .counters > span { display: flex; flex-direction: column; align-items: center; color: var(--muted); font-size: 11.5px; position: relative; letter-spacing: 0; }
 .counters > span + span::before { content: ""; width: .5px; height: 62%; position: absolute; left: 0; top: 19%; background: var(--line); }
 .counters b { font: 600 22px/1.18 var(--sans); color: var(--ink); font-variant-numeric: lining-nums; letter-spacing: -.02em; }
-.featured-widget { padding: 10px 8px; background: var(--vellum); background-image: var(--glass-sheen); }
+.featured-widget { padding: 10px 8px; background-color: var(--vellum); background-image: var(--glass-tint-layer), var(--glass-sheen); }
 .featured-widget header {
   display: flex; justify-content: space-between; align-items: center;
   height: 36px; padding-inline-start: calc(var(--pad) - 8px);
@@ -246,7 +274,7 @@
   text-shadow: var(--shortcut-shadow); font-weight: 500;
   padding: 1px 6px; border-radius: 6px;
 }
-.shortcuts .app-icon { filter: var(--shortcut-drop); }
+.shortcuts .app-icon { filter: var(--shortcut-drop) var(--icon-filter, brightness(1)); }
 
 .dock {
   position: absolute; z-index: 20; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -254,11 +282,14 @@
   padding: calc(var(--dock-pad-top) + var(--dock-grow, 0px)) var(--dock-pad-x) var(--dock-pad-bottom);
   border-radius: 34px;
   background-color: var(--dock-glass);
-  background-image: var(--glass-sheen);
+  background-image: var(--glass-tint-layer), var(--glass-sheen);
   box-shadow: var(--dock-shadow), var(--glass-dispersion);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  transition: padding-top 200ms var(--curve);
+  transition: padding-top 200ms var(--curve), transform .24s var(--curve);
 }
+:root[data-dock-autohide="on"] .dock { transform: translate(-50%, calc(100% + 16px)); }
+:root[data-dock-autohide="on"] .dock:is(:hover, :focus-within, .peek) { transform: translate(-50%, 0); }
+:root[data-indicators="off"] .dock button > i { display: none !important; }
 .dock[data-tracking] { transition: padding-top 0s; }
 .dock button { --icon: var(--dock-size); position: relative; border-radius: 24%; }
 .dock .app-icon {
@@ -284,7 +315,7 @@
   position: absolute; bottom: calc(100% + 12px); white-space: nowrap; font-size: 12px; font-weight: 500;
   color: var(--tooltip-fg);
   padding: 5px 11px; border-radius: 12px; pointer-events: none;
-  background-color: var(--tooltip-bg); background-image: var(--glass-sheen);
+  background-color: var(--tooltip-bg); background-image: var(--glass-tint-layer), var(--glass-sheen);
   box-shadow: var(--tooltip-shadow), var(--glass-rim);
   -webkit-backdrop-filter: var(--paper-blur); backdrop-filter: var(--paper-blur);
   transform: translate(var(--spread, 0px), calc(-1 * var(--clearance, 0px)));
@@ -296,13 +327,54 @@
   .dock button:hover .tooltip { opacity: 1; visibility: visible; }
   .dock button .app-icon { pointer-events: auto; }
 }
+/* Left and right Dock positions (desktop sizes only). */
+:root { --win-left: max(8px, env(safe-area-inset-left)); --win-right: max(8px, env(safe-area-inset-right)); }
+@media (min-width: 761px) and (min-height: 760px) {
+  :root[data-dock-pos="left"] .dock {
+    left: calc(6px + env(safe-area-inset-left)); top: 50%; bottom: auto; transform: translateY(-50%);
+    flex-direction: column; align-items: center;
+    padding: 15px calc(var(--dock-pad-x) + var(--dock-grow, 0px)) 15px var(--dock-pad-x);
+  }
+  :root[data-dock-pos="right"] .dock {
+    right: calc(6px + env(safe-area-inset-right)); left: auto; top: 50%; bottom: auto; transform: translateY(-50%);
+    flex-direction: column; align-items: center;
+    padding: 15px var(--dock-pad-x) 15px calc(var(--dock-pad-x) + var(--dock-grow, 0px));
+  }
+  :root[data-dock-pos="left"][data-dock-autohide="on"] .dock { transform: translate(calc(-100% - 16px), -50%); }
+  :root[data-dock-pos="right"][data-dock-autohide="on"] .dock { transform: translate(calc(100% + 16px), -50%); }
+  :root[data-dock-pos="left"][data-dock-autohide="on"] .dock:is(:hover, :focus-within, .peek),
+  :root[data-dock-pos="right"][data-dock-autohide="on"] .dock:is(:hover, :focus-within, .peek) { transform: translate(0, -50%); }
+  :root[data-dock-pos="left"] { --reserve: calc(18px + env(safe-area-inset-bottom)); --win-left: calc(max(8px, env(safe-area-inset-left)) + var(--dock-size) + 44px); }
+  :root[data-dock-pos="right"] { --reserve: calc(18px + env(safe-area-inset-bottom)); --win-right: calc(max(8px, env(safe-area-inset-right)) + var(--dock-size) + 44px); }
+  :root[data-dock-pos="left"] .widgets { left: calc(max(var(--space), env(safe-area-inset-left)) + var(--dock-size) + 24px); }
+  :root[data-dock-pos="right"] .shortcuts { right: calc(max(14px, 1.4vw, env(safe-area-inset-right)) + var(--dock-size) + 24px); }
+  :root[data-dock-pos="left"] .dock .app-icon { transform-origin: left center; }
+  :root[data-dock-pos="right"] .dock .app-icon { transform-origin: right center; }
+  :root[data-dock-pos="left"] .dock button[data-dock="wallpapers"],
+  :root[data-dock-pos="right"] .dock button[data-dock="wallpapers"] { margin-left: 0; margin-top: calc(var(--dock-gap) * .5); }
+  :root[data-dock-pos="left"] .dock button[data-dock="wallpapers"]::before,
+  :root[data-dock-pos="right"] .dock button[data-dock="wallpapers"]::before {
+    left: 11%; right: 11%; top: calc(var(--dock-gap) * -.75); width: auto; height: 1px;
+    box-shadow: none;
+  }
+  :root[data-dock-pos="left"] .dock button > i { bottom: auto; right: -12px; top: 50%; transform: translateY(-50%); }
+  :root[data-dock-pos="right"] .dock button > i { bottom: auto; left: -12px; right: auto; top: 50%; transform: translateY(-50%); }
+  :root[data-dock-pos="left"] .tooltip {
+    bottom: auto; left: calc(100% + 14px); top: 50%;
+    transform: translateY(-50%) translateX(var(--clearance, 0px));
+  }
+  :root[data-dock-pos="right"] .tooltip {
+    bottom: auto; right: calc(100% + 14px); left: auto; top: 50%;
+    transform: translateY(-50%) translateX(calc(-1 * var(--clearance, 0px)));
+  }
+}
 @media (max-width: 1000px) {
   .menubar .bar-tour, .featured-widget .all-projects { display: none; }
   .compact-tour { display: inline-flex; }
 }
 @media (max-height: 690px) and (min-width: 761px) {
   :root {
-    --space: 18px; --dock-size: 46px; --dock-gap: 12px;
+    --space: 18px; --dock-size: calc(46px * var(--dock-scale, 1)); --dock-gap: 12px;
     --dock-pad-top: 13px; --dock-pad-x: 13px; --dock-pad-bottom: 12px;
   }
   .widgets { gap: 11px; }

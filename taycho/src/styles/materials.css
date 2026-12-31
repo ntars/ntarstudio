@@ -27,6 +27,7 @@
   --glass-blur: none;
   --paper-blur: none;
   --glass-sheen: none;
+  --glass-tint-layer: none;
   --glass-dispersion: none;
   --glass-rim: inset 0 0 0 1px var(--line);
   --dock-glass: var(--pane);

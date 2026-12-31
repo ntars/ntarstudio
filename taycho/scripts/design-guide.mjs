@@ -86,11 +86,11 @@ footer{border-top:1px solid var(--line);font-size:13px;padding-block:24px 42px;f
 <div><dt>让作品先被看见</dt><dd>系统标志直接写作 Taycho OS，头像只用一个「玖」。默认显示作者和三项精选，按需展开全部作品。打开详情后，浏览器后退仍然可用。</dd></div>
 <div><dt>把材料用在合适的位置</dt><dd>作者资料、项目说明和正文以低反光表面承托。菜单、程序坞和展开按钮采用半透明玻璃，保留背后山水的色彩。网页以 CSS 模拟这种质感。</dd></div>
 <div><dt>让移动有来处和去处</dt><dd>项目从收纳处展开，最小化的窗口朝对应应用收回。快速反向操作可以打断动画，无需等过渡结束。</dd></div>
-<div><dt>适应使用习惯</dt><dd>可用方向键切换项目，回车打开，Esc 逐层返回。系统设置提供减弱动态效果和降低透明度，也可提高对比度。触屏上的展开开关和项目入口至少留出 44 × 44 CSS 像素的点击区域。</dd></div>
+<div><dt>适应使用习惯</dt><dd>可用方向键切换项目，回车打开，Esc 逐层返回。系统设置提供减弱动态效果和降低透明度，也可提高对比度；外观、墙纸、桌面与程序坞、菜单栏均有真实可操作的开关。触屏上的展开开关和项目入口至少留出 44 × 44 CSS 像素的点击区域。</dd></div>
 <div><dt>让文字和背景分开</dt><dd>中文正文使用 Noto Sans SC，署名和标题使用 Noto Serif SC，英数搭配 Figtree 与 Newsreader。浅色纯白底正文对比度约 14.1∶1，深色卡片约 13.3∶1。半透明区域会随壁纸变化。</dd></div>
 <div><dt>保留真实地形</dt><dd>杰克逊湖畔的山势来自公开高程数据。晨雾、积雪、林线和倒影通过浏览器计算。山景是基于地形的模拟，光照对应三种设计预设。</dd></div>
 </dl></section>
-<footer><span>Taycho OS 1.1 · 星玖工作室</span>${ref(hig,"Apple HIG")} ${ref(hig+"app-icons","应用图标")} ${ref(hig+"materials","材质")} ${ref(hig+"motion","动效")} ${ref(hig+"accessibility","辅助功能")} ${ref("https://github.com/dickwu/apple-design-skill","设计检查参考")}</footer>
+<footer><span>Taycho OS 2.1 · 星玖工作室</span>${ref(hig,"Apple HIG")} ${ref(hig+"app-icons","应用图标")} ${ref(hig+"materials","材质")} ${ref(hig+"motion","动效")} ${ref(hig+"accessibility","辅助功能")} ${ref("https://github.com/dickwu/apple-design-skill","设计检查参考")}</footer>
 </main></body></html>`
 if (/<(?:img|image|script|picture|link|iframe)\b|data:image|url\(/i.test(doc)) throw Error("设计说明应为无图片、无脚本的独立文档")
 const folder = new URL("../dist/", import.meta.url)

@@ -4,7 +4,7 @@ import { appNames, updateTime } from "./shell.ts"
 import { qs } from "./ui.ts"
 import { apps, menu, launcherPage, guidePage, searchPage, networkStatus, today } from "./menus.ts"
 import { bindSettings, syncSettings } from "./apps/settings.ts"
-import { prefs } from "./preferences.ts"
+import { networkOnline, prefs } from "./preferences.ts"
 import type { Workspace } from "./windows.ts"
 
 function bindSearch(el: HTMLElement) {
@@ -26,7 +26,7 @@ function bindSearch(el: HTMLElement) {
     const found = (q ? projects : featured).filter(p => matches(p,q)).map(p =>
       [`data-project="${p.name}"`,projectIcon(p),projectLabel(p),p.subject])
     const programs = apps.filter(id => {
-      const aliases = id === "about" ? "白玖玄 ntars 星玖工作室" : id === "mail" ? "邮箱 QQ 微信" : id === "wallpapers" ? "金门海峡 太浩湖 虹彩 Macintosh 金门大桥 湖山" : ""
+      const aliases = id === "about" ? "白玖玄 ntars 星玖工作室" : id === "mail" ? "邮箱 QQ 微信" : id === "wallpapers" ? "金门海峡 太浩湖 红杉 Macintosh 金门大桥 湖山" : ""
       return (id+" "+appNames[id]+" "+aliases).toLowerCase().includes(q)
     }).map(id => [`data-open="${id}"`,appIcon(id),appNames[id],"应用"])
     const list = [...found,...programs]
@@ -76,13 +76,15 @@ export class Panels {
     document.addEventListener("focusin",event => {
       if (this.panel && !(this.panel instanceof HTMLDialogElement) && !this.panel.contains(event.target as Node) && event.target !== this.target) this.close(false)
     })
-    document.addEventListener("preferences",() => {
-      if (this.key === "control" && this.panel) syncSettings(this.panel)
-    })
     const network = () => {
-      qs('[data-panel="network"]').innerHTML = icon(navigator.onLine ? "wifi":"offline",19)
+      qs('[data-panel="network"]').innerHTML = icon(networkOnline() ? "wifi":"offline",19)
       if (this.key === "network" && this.panel) this.panel.innerHTML = networkStatus()
+      if (this.key === "control" && this.panel) syncSettings(this.panel)
     }
+    document.addEventListener("preferences", event => {
+      if (this.key === "control" && this.panel) syncSettings(this.panel)
+      if ((event as CustomEvent).detail?.change?.wifi !== undefined) network()
+    })
     window.addEventListener("online",network)
     window.addEventListener("offline",network)
     window.addEventListener("resize",() => {

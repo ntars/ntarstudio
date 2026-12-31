@@ -2,14 +2,15 @@ import type { App, View } from "./app.ts"
 import { dimensions, position, resize, type Bounds, type Placement, type Rect } from "./geometry.ts"
 import { icon } from "./icons.ts"
 import { appNames, type AppId } from "./shell.ts"
-import { motionOff } from "./preferences.ts"
+import { motionOff, prefs } from "./preferences.ts"
+import { bounceDock } from "./dock.ts"
 import { WindowMotion, dockSlot, type Launch } from "./window-motion.ts"
 import { qs } from "./ui.ts"
 
 const sizes: Record<AppId, [number, number]> = {
   projects: [996, 662], github: [965, 664], about: [680, 622], mail: [594, 573],
-  terminal: [695, 448], calendar: [702, 473], settings: [740, 652],
-  wallpapers: [720, 590], system: [516, 542]
+  terminal: [695, 448], calendar: [702, 473], settings: [740, 580],
+  wallpapers: [740, 580], system: [516, 542]
 }
 const compact = matchMedia("(max-width: 760px), (max-height: 580px)")
 const min: Bounds = { w: 358, h: 300 }
@@ -162,6 +163,7 @@ export class Workspace {
       this.host.append(el)
       this.listen(win)
       this.raise(win)
+      if (isNew && !fromHistory && prefs.bounce) bounceDock(id)
       const current = win
       win.view = this.apps[id]({
         el: qs(".app-body", el), notify: this.notify,

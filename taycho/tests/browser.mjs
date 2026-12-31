@@ -16,7 +16,7 @@ const standalone = process.env.TAYCHO_HTML
 const data = JSON.parse(await readFile(new URL("../src/content/github.json",import.meta.url)))
 const pageCount = data.repos.filter(r=>!r.fork && r.name !== "ntars").length
 const asURL = value => new URL(value).hash
-const tasks = { desktop, mobile, resilience, layout, returns, projectIcons, materials, windowMotion }
+const tasks = { desktop, mobile, resilience, layout, returns, projectIcons, materials, windowMotion, settings }
 assert.ok(engineName === "all" || Object.hasOwn(engines,engineName),"Unknown browser")
 assert.ok(scenario === "all" || Object.hasOwn(tasks,scenario),"Unknown scenario")
 const server = await serve()
@@ -181,11 +181,14 @@ async function desktop(browser) {
   await click("[data-panel=control]")
   await click(".panel-control [data-appearance=dark]")
   await click(".panel-control [data-open=settings]")
+  await click('.settings-list [data-settings-section="access"]')
   await click("[data-toggle=reduce]")
+  await click('.settings-list [data-settings-section="desktop"]')
   await click("[data-toggle=widgets]")
   assert.equal(await find("html").getAttribute("data-theme"),"dark")
   assert.equal(await find("html").getAttribute("data-motion"),"reduce")
   assert.ok(await find(".widgets").isHidden())
+  await click('.settings-list [data-settings-section="access"]')
   await click("[data-reset-settings]")
   assert.ok(await find(".widgets").isVisible())
   assert.equal(await find("html").getAttribute("data-theme"),"light")
@@ -458,6 +461,7 @@ async function materials(browser) {
     assert.ok(!await dock.evaluate(el=>el.hasAttribute("data-tracking")))
   }
   await settings.click()
+  await find(".win-settings").waitFor()
   const glass = find(".win-settings [data-glass]")
   await glass.evaluate(el=>{el.value="0"; el.dispatchEvent(new Event("input",{bubbles:true}))})
   assert.equal(await root.getAttribute("data-glass"),"clear")
@@ -465,7 +469,9 @@ async function materials(browser) {
   assert.equal(await root.getAttribute("data-glass"),"opaque")
   await glass.evaluate(el=>{el.value="50"; el.dispatchEvent(new Event("input",{bubbles:true}))})
   assert.equal(await root.getAttribute("data-glass"),"balanced")
+  const toAccess = () => click('.settings-list [data-settings-section="access"]')
   if (startMaterial === "glass") {
+    await toAccess()
     await solid.click()
     assert.equal(await material(),"solid")
     assert.ok(await dock.evaluate(el=>{
@@ -473,11 +479,12 @@ async function materials(browser) {
       return (css.backdropFilter || css.webkitBackdropFilter) === "none" && !css.backgroundColor.startsWith("rgba(")
     }))
     await page.reload()
-    await solid.waitFor()
+    await find(".win-settings").waitFor()
+    await toAccess()
     assert.equal(await material(),"solid")
     await solid.click()
     assert.equal(await material(),"glass")
-  }
+  } else await toAccess()
   await click("[data-toggle=contrast]")
   assert.equal(await root.getAttribute("data-contrast"),"more")
   assert.equal(await material(),"solid")
@@ -536,10 +543,14 @@ async function projectIcons(browser) {
   await click(".panel-view [data-action=projectIcons]")
   await grid.waitFor({state:"hidden"})
   await click("[data-dock=settings]")
+  await click('.settings-list [data-settings-section="desktop"]')
   await click("[data-toggle=projectIcons]")
   assert.equal(await find("[data-toggle=projectIcons]").getAttribute("aria-checked"),"true")
+  await click('.settings-list [data-settings-section="access"]')
   await click("[data-toggle=reduce]")
+  await click('.settings-list [data-settings-section="desktop"]')
   await click("[data-toggle=hour12]")
+  await click('.settings-list [data-settings-section="access"]')
   await click("[data-toggle=contrast]")
   await click(".win-settings [data-op=close]")
   assert.equal(await grid.evaluate(el=>el.getAnimations({subtree:true}).length),0)
@@ -616,6 +627,323 @@ async function layout(browser) {
   }
   assert.deepEqual(failures,[])
   return {sizes,...await finish()}
+}
+
+async function settings(browser) {
+  const {page,find,click,press,finish} = await openPage(browser,{viewport:{width:1600,height:900}})
+  const root = find("html")
+  const settle = () => page.waitForTimeout(380)
+  const pane = id => click(`.settings-list [data-settings-section="${id}"]`)
+  const value = (selector, next) => find(selector).evaluate((el,v)=>{el.value=String(v); el.dispatchEvent(new Event("input",{bubbles:true}))},next)
+  assert.equal(await root.getAttribute("data-glass"),"clear")
+  const dockIcon = () => find("[data-dock=launcher]").evaluate(el=>el.getBoundingClientRect().width)
+  assert.ok(Math.abs(await dockIcon()-52)<.6)
+  await click("[data-dock=settings]")
+  await find(".win-settings").waitFor()
+  await page.waitForFunction(()=>{
+    const r = document.querySelector(".win-settings")?.getBoundingClientRect()
+    return r && Math.abs(r.width-740)<.2 && Math.abs(r.height-580)<.2
+  })
+  const m = await page.evaluate(()=>{
+    const win = document.querySelector(".win-settings").getBoundingClientRect()
+    const nav = document.querySelector(".win-settings .settings-nav").getBoundingClientRect()
+    const row = document.querySelector(".settings-list button").getBoundingClientRect()
+    const h2 = document.querySelector(".win-settings .titlebar h2")
+    return {
+      win:[win.width,win.height], nav:nav.width, row:row.height, title:h2.textContent,
+      titleSize:getComputedStyle(h2).fontSize, titleLeft:h2.getBoundingClientRect().left-win.left,
+      back:document.querySelector('.win-settings [data-history="back"]').disabled,
+      forward:document.querySelector('.win-settings [data-history="forward"]').disabled,
+      glass:document.querySelector(".win-settings [data-glass]").value,
+      slides:document.querySelectorAll(".win-settings .gp-slide").length,
+      dots:document.querySelectorAll(".win-settings [data-gp-dot]").length,
+      presets:document.querySelectorAll(".win-settings [data-preset]").length
+    }
+  })
+  assert.ok(Math.abs(m.win[0]-740)<.2 && Math.abs(m.win[1]-580)<.2,JSON.stringify(m.win))
+  assert.ok(Math.abs(m.nav-231.5)<.1)
+  assert.ok(Math.abs(m.row-37)<.1)
+  assert.equal(m.title,"外观")
+  assert.equal(m.titleSize,"16px")
+  assert.ok(Math.abs(m.titleLeft-323.5)<.3)
+  assert.ok(m.back && m.forward)
+  assert.equal(m.glass,"0")
+  assert.equal(m.slides,4)
+  assert.equal(m.dots,4)
+  assert.equal(m.presets,9)
+  // Dark tokens sampled from the macOS 27.3 System Settings window.
+  await page.emulateMedia({colorScheme:"dark"})
+  await find('html[data-theme="dark"]').waitFor()
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.settings-list button[aria-current="true"]')).backgroundColor==="rgb(54, 53, 55)")
+  const dark = await page.evaluate(()=>{
+    const css = selector => getComputedStyle(document.querySelector(selector))
+    return {
+      selected:css('.settings-list button[aria-current="true"]').backgroundColor,
+      canvas:css('.win-settings').backgroundColor,
+      sidebar:css('.settings-nav').backgroundColor,
+      card:css('.setting-group').backgroundColor
+    }
+  })
+  assert.deepEqual(dark,{
+    selected:"rgb(54, 53, 55)", canvas:"rgb(36, 35, 36)",
+    sidebar:"rgb(40, 39, 41)", card:"rgb(43, 42, 43)"
+  })
+  await page.emulateMedia({colorScheme:"light"})
+  await find('html[data-theme="light"]').waitFor()
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.settings-list button[aria-current="true"]')).backgroundColor==="rgb(209, 209, 214)")
+  // Toolbar history and pane switching.
+  await pane("desktop")
+  assert.equal(await find(".win-settings .titlebar h2").textContent(),"桌面与程序坞")
+  assert.equal(await find('.win-settings [data-history="back"]').isDisabled(),false)
+  await click('.win-settings [data-history="back"]')
+  assert.equal(await find(".win-settings .titlebar h2").textContent(),"外观")
+  await click('.win-settings [data-history="forward"]')
+  assert.equal(await find(".win-settings .titlebar h2").textContent(),"桌面与程序坞")
+  await pane("appearance")
+  // Appearance: carousel, accent, marker, icon style, glass tint, window options.
+  await click('.win-settings [data-gp-dot="2"]')
+  assert.equal(await find(".win-settings .glass-preview").evaluate(el=>el.style.getPropertyValue("--slide")),"2")
+  await click('.win-settings [data-accent-choice="purple"]')
+  assert.equal(await root.getAttribute("data-accent"),"purple")
+  await find('.win-settings select[data-pref="marker"]').selectOption("yellow")
+  assert.equal(await root.getAttribute("data-marker"),"yellow")
+  await click('.win-settings [data-icon-style-choice="dark"]')
+  assert.equal(await root.getAttribute("data-icon-style"),"dark")
+  await value(".win-settings [data-glass]",50)
+  assert.equal(await root.getAttribute("data-glass"),"balanced")
+  await value(".win-settings [data-glass]",100)
+  assert.equal(await root.getAttribute("data-glass"),"opaque")
+  await value(".win-settings [data-glass]",0)
+  assert.equal(await root.getAttribute("data-glass"),"clear")
+  await find('.win-settings select[data-pref="sidebarIcons"]').selectOption("large")
+  await page.waitForFunction(()=>Math.abs(document.querySelector(".settings-nav .nav-icon").getBoundingClientRect().width-26)<.6)
+  assert.ok(Math.abs(await find(".settings-nav .nav-icon").first().evaluate(el=>el.getBoundingClientRect().width)-26)<.6)
+  await click('[data-toggle="wallTint"]')
+  assert.equal(await root.getAttribute("data-window-tint"),"off")
+  await find('.win-settings select[data-pref="scrollbars"]').selectOption("auto")
+  assert.equal(await root.getAttribute("data-scrollbars"),"auto")
+  // The bottom of Appearance links to the Wallpaper pane.
+  assert.equal(await find(".win-settings .wall-jump [data-wall-current]").textContent(),"金门海峡")
+  await click(".win-settings .wall-jump")
+  assert.equal(await find(".win-settings .titlebar h2").textContent(),"墙纸")
+  await pane("appearance")
+  // Dock: size, magnification, auto-hide, position, indicators, bounce, minimize.
+  await pane("desktop")
+  await value(".win-settings [data-dock-size]",1)
+  await page.waitForTimeout(120)
+  assert.ok(Math.abs(await dockIcon()-76)<1)
+  await value(".win-settings [data-dock-size]",0.4286)
+  await page.waitForTimeout(120)
+  const box = await find("[data-dock=settings]").boundingBox()
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2)
+  await page.waitForFunction(()=>Number(document.querySelector("[data-dock=settings]").style.getPropertyValue("--zoom"))>1.9)
+  await page.mouse.move(1,400)
+  await click('[data-toggle="dockAutoHide"]')
+  const dockY = () => find(".dock").evaluate(el=>new DOMMatrixReadOnly(getComputedStyle(el).transform).m42)
+  await page.waitForFunction(()=>new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".dock")).transform).m42>99)
+  await page.mouse.move(800,898)
+  await settle()
+  assert.equal(await find(".dock").evaluate(el=>el.classList.contains("peek")),true)
+  await page.waitForFunction(()=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".dock")).transform).m42)<1)
+  assert.ok(Math.abs(await dockY())<1)
+  await page.mouse.move(800,400)
+  await settle()
+  await click('[data-toggle="dockAutoHide"]')
+  await find('.win-settings select[data-pref="dockPosition"]').selectOption("left")
+  await settle()
+  const left = await page.evaluate(()=>{
+    const dock = document.querySelector(".dock").getBoundingClientRect()
+    return { dir:getComputedStyle(document.querySelector(".dock")).flexDirection, left:dock.left, top:dock.top, bottom:dock.bottom, winLeft:parseFloat(getComputedStyle(document.querySelector("#windows")).left) }
+  })
+  assert.equal(left.dir,"column")
+  assert.ok(left.left<20 && left.top>=0 && left.bottom<=900 && left.winLeft>100)
+  await find('.win-settings select[data-pref="dockPosition"]').selectOption("bottom")
+  await settle()
+  await click('[data-toggle="indicators"]')
+  assert.equal(await find('[data-dock="settings"] > i').evaluate(el=>getComputedStyle(el).display),"none")
+  await click('[data-toggle="indicators"]')
+  await click('[data-toggle="bounce"]')
+  await click("[data-dock=about]")
+  await page.waitForTimeout(60)
+  const noBounce = await find("[data-dock=about] .app-icon").evaluate(el=>el.getAnimations().filter(a=>a.effect?.getKeyframes?.().some(k=>String(k.transform||"").includes("-18px"))).length)
+  await click(".win-about [data-op=close]")
+  await page.waitForTimeout(300)
+  await click('[data-toggle="bounce"]')
+  await click("[data-dock=terminal]")
+  await page.waitForTimeout(60)
+  const bounced = await find("[data-dock=terminal] .app-icon").evaluate(el=>el.getAnimations().filter(a=>a.effect?.getKeyframes?.().some(k=>String(k.transform||"").includes("-18px"))).length)
+  assert.equal(noBounce,0)
+  assert.ok(bounced>0)
+  await click(".win-terminal [data-op=close]")
+  await page.waitForTimeout(300)
+  await click("[data-dock=calendar]")
+  await page.waitForTimeout(500)
+  const genie = await page.evaluate(()=>{
+    const win = document.querySelector(".win-calendar")
+    win.querySelector("[data-op=min]").click()
+    const frames = win.getAnimations()[0]?.effect?.getKeyframes?.() || []
+    return { count:win.getAnimations().length, clip:frames.some(frame=>frame.clipPath && frame.clipPath!=="none") }
+  })
+  assert.ok(genie.count>=1 && genie.clip)
+  await page.waitForTimeout(600)
+  await click("[data-dock=calendar]")
+  await page.waitForTimeout(500)
+  await click(".win-calendar [data-op=close]")
+  await page.waitForTimeout(300)
+  await find('.win-settings select[data-pref="minimize"]').selectOption("scale")
+  await click("[data-dock=calendar]")
+  await page.waitForTimeout(500)
+  const scaled = await page.evaluate(()=>{
+    const win = document.querySelector(".win-calendar")
+    win.querySelector("[data-op=min]").click()
+    const frames = win.getAnimations()[0]?.effect?.getKeyframes?.() || []
+    return { count:win.getAnimations().length, clip:frames.some(frame=>frame.clipPath && frame.clipPath!=="none") }
+  })
+  assert.ok(scaled.count>=1 && !scaled.clip)
+  await page.waitForTimeout(600)
+  await click("[data-dock=calendar]")
+  await page.waitForTimeout(500)
+  await click(".win-calendar [data-op=close]")
+  await page.waitForTimeout(300)
+  await find('.win-settings select[data-pref="minimize"]').selectOption("genie")
+  // Menu bar options.
+  await pane("menubar")
+  await click('[data-toggle="barBackground"]')
+  assert.equal(await root.getAttribute("data-bar"),"show")
+  await page.waitForFunction(()=>!getComputedStyle(document.querySelector(".menubar")).backgroundColor.startsWith("rgba(0, 0, 0, 0)"))
+  assert.notEqual(await find(".menubar").evaluate(el=>getComputedStyle(el).backgroundColor),"rgba(0, 0, 0, 0)")
+  await click('[data-toggle="barBackground"]')
+  await click('[data-toggle="menuSearch"]')
+  assert.equal(await find('.menubar [data-status="search"]').isHidden(),true)
+  await click('[data-toggle="menuSearch"]')
+  await click('[data-toggle="menuControl"]')
+  assert.equal(await find('.menubar [data-status="control"]').isHidden(),true)
+  await click('[data-toggle="menuControl"]')
+  await click('[data-toggle="autoHideBar"]')
+  await page.waitForFunction(()=>new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".menubar")).transform).m42<-29)
+  await page.mouse.move(800,1)
+  await settle()
+  assert.equal(await find(".menubar").evaluate(el=>el.classList.contains("peek")),true)
+  await page.waitForFunction(()=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".menubar")).transform).m42)<1)
+  await page.mouse.move(800,300)
+  await settle()
+  await click('[data-toggle="autoHideBar"]')
+  // Wallpaper pane.
+  await pane("wallpaper")
+  const wall = await page.evaluate(()=>({
+    names:[...document.querySelectorAll(".win-settings [data-preset]")].map(b=>b.title),
+    headers:[...document.querySelectorAll(".win-settings .wall-section h4")].map(h=>h.textContent.replace(/\s+/g,"")),
+    open:!!document.querySelector('.win-settings [data-open="wallpapers"]'),
+    scenery:!!document.querySelector('.win-settings [data-settings-section="wallpaper"] [data-action="scenery"]'),
+    desc:!!document.querySelector(".win-settings .wall-current-copy > .wall-description")
+  }))
+  assert.ok(wall.names.includes("红杉") && !wall.names.includes("虹彩"))
+  assert.deepEqual(wall.headers,["动态墙纸4","自然景观5"])
+  assert.equal(wall.open,false)
+  assert.equal(wall.scenery,false)
+  await click('.win-settings [data-preset="redwood"]')
+  await find(".wallpaper[data-rendered=redwood]").waitFor()
+  assert.equal(await root.getAttribute("data-wall"),"redwood")
+  assert.equal(await find('.win-settings .settings-page > section[data-settings-section="wallpaper"] [data-wall-current]').textContent(),"红杉")
+  await click('.win-settings [data-preset="night"]')
+  await page.waitForTimeout(350)
+  await find('.win-settings select[data-pref="fit"]').selectOption("fit")
+  await page.waitForTimeout(420)
+  const fit = await page.evaluate(()=>{
+    const canvas = document.querySelector(".wallpaper canvas")
+    return { fit:document.documentElement.dataset.fit, w:parseFloat(canvas.style.width), h:parseFloat(canvas.style.height) }
+  })
+  assert.equal(fit.fit,"fit")
+  assert.ok(fit.w<1600 || fit.h<900)
+  await find('.win-settings select[data-pref="fit"]').selectOption("fill")
+  // Reset from Accessibility.
+  await pane("access")
+  await click("[data-reset-settings]")
+  assert.equal(await root.getAttribute("data-accent"),"multicolor")
+  assert.equal(await root.getAttribute("data-glass"),"clear")
+  assert.equal(await root.getAttribute("data-dock-pos"),"bottom")
+  assert.equal(await find(".win-settings [data-glass]").inputValue(),"0")
+  assert.equal(await root.getAttribute("data-dock-autohide"),"off")
+  await page.waitForTimeout(350)
+  await click(".win-settings [data-op=close]")
+  await page.waitForTimeout(350)
+  // Control Center modules.
+  await click("[data-panel=control]")
+  await find(".panel-control").waitFor()
+  await page.waitForTimeout(250)
+  const cc = await page.evaluate(()=>{
+    const panel = document.querySelector(".panel-control")
+    return {
+      width:panel.getBoundingClientRect().width,
+      modules:panel.querySelectorAll(".cc-module").length,
+      presets:panel.querySelectorAll("[data-preset]").length,
+      scenery:!!panel.querySelector('[data-action="scenery"]'),
+      settings:!!panel.querySelector('[data-open="settings"]')
+    }
+  })
+  assert.equal(cc.width,356)
+  assert.ok(cc.modules>=7 && cc.presets===9 && cc.scenery && cc.settings)
+  await value(".panel-control [data-brightness]",50)
+  await page.waitForFunction(()=>Math.abs(parseFloat(getComputedStyle(document.querySelector(".screen-dim")).opacity)-.3)<.02)
+  assert.ok(Math.abs(await find(".screen-dim").evaluate(el=>parseFloat(getComputedStyle(el).opacity))-.3)<.02)
+  await value(".panel-control [data-brightness]",100)
+  await click('.panel-control [data-connect="wifi"]')
+  assert.equal(await find('.panel-control [data-connect="wifi"]').getAttribute("aria-pressed"),"false")
+  await click('.panel-control [data-connect="wifi"]')
+  await value(".panel-control [data-glass]",70)
+  assert.equal(await root.getAttribute("data-glass"),"opaque")
+  await value(".panel-control [data-glass]",0)
+  await click('.panel-control [data-action="scenery"]')
+  await find("dialog.observation[open]").waitFor()
+  await press("Escape")
+  await page.waitForTimeout(200)
+  await click("[data-panel=control]")
+  await click(".panel-control [data-appearance=dark]")
+  assert.equal(await root.getAttribute("data-theme"),"dark")
+  await click(".panel-control [data-appearance=light]")
+  await press("Escape")
+  await page.waitForTimeout(250)
+  // Standalone wallpaper browser window.
+  await click("[data-dock=wallpapers]")
+  await find(".win-wallpapers").waitFor()
+  await page.waitForFunction(()=>{
+    const r = document.querySelector(".win-wallpapers")?.getBoundingClientRect()
+    return r && Math.abs(r.width-740)<1 && Math.abs(r.height-580)<1
+  })
+  const ww = await page.evaluate(()=>{
+    const win = document.querySelector(".win-wallpapers").getBoundingClientRect()
+    const h2 = document.querySelector(".win-wallpapers .titlebar h2")
+    const title = h2.getBoundingClientRect()
+    const lights = document.querySelector(".win-wallpapers .lights").getBoundingClientRect()
+    return {
+      title:h2.textContent, size:getComputedStyle(h2).fontSize,
+      centered:Math.abs(title.left+title.width/2-(win.left+win.width/2)),
+      overlap:title.left<lights.right,
+      scenery:!!document.querySelector(".win-wallpapers .scenery-page"),
+      presets:document.querySelectorAll(".win-wallpapers [data-preset]").length,
+      button:!!document.querySelector('.win-wallpapers [data-action="scenery"]')
+    }
+  })
+  assert.equal(ww.title,"墙纸")
+  assert.equal(ww.size,"15px")
+  assert.ok(ww.centered<2 && !ww.overlap)
+  assert.ok(ww.scenery)
+  assert.equal(ww.presets,9)
+  assert.equal(ww.button,false)
+  const result = await finish()
+  // Legacy saved preferences: 虹彩 → 红杉 and old glass scale still apply.
+  const legacy = await openPage(browser,{viewport:{width:1600,height:900}},served,()=>{
+    localStorage.setItem("ntars.taycho.desktop.v1",JSON.stringify({wall:"iridescence",glass:65,theme:"dark"}))
+  })
+  const compat = await legacy.page.evaluate(()=>({
+    wall:document.documentElement.dataset.wall,
+    glass:document.documentElement.dataset.glass,
+    theme:document.documentElement.dataset.theme,
+    level:document.documentElement.style.getPropertyValue("--glass-level")
+  }))
+  assert.deepEqual(compat,{wall:"redwood",glass:"balanced",theme:"dark",level:"0.65"})
+  await legacy.finish()
+  return result
 }
 
 try {

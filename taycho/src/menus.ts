@@ -1,9 +1,9 @@
 import { lunarText } from "./apps/date.ts"
-import { glassControl, shadeControl, themeChoices, wallpaperChoices } from "./apps/settings.ts"
+import { controlCenter } from "./apps/settings.ts"
 import { appIcon, icon } from "./icons.ts"
 import { appNames, type AppId } from "./shell.ts"
 import { dateLabel, timeLabel } from "./ui.ts"
-import { prefs } from "./preferences.ts"
+import { networkOnline, prefs } from "./preferences.ts"
 import type { Workspace } from "./windows.ts"
 
 export const apps = Object.keys(appNames) as AppId[]
@@ -51,25 +51,13 @@ export function menu(id: string, space: Workspace) {
     case "help": return action("guide","使用指南")+open("mail")+divider+open("system")
     case "network": return networkStatus()
     case "today": return today()
-    case "control": return `<header class="cc-head"><h2>控制中心</h2><button class="text-btn" data-open="settings">系统设置 ${icon("right",14)}</button></header>
-      <div class="cc-grid">
-        <div class="cc-modules">
-          <div class="cc-tile cc-network" role="status" aria-label="${navigator.onLine ? "无线网络已连接" : "当前离线"}">
-            <span class="cc-net-icon">${icon(navigator.onLine ? "wifi" : "offline",17)}</span>
-            <span class="cc-net-copy"><b>${navigator.onLine ? "无线网络" : "离线"}</b><small>${navigator.onLine ? "已连接" : "无连接"}</small></span>
-          </div>
-          <button class="cc-tile cc-scenery" data-action="scenery"><span class="cc-scenery-icon">${icon("expand",16)}</span><span class="cc-net-copy"><b>观景模式</b><small>切换光照</small></span></button>
-        </div>
-        <div class="cc-tile cc-appearance">${themeChoices()}</div>
-        <div class="cc-tile cc-glass">${glassControl()}</div>
-        <div class="cc-tile cc-bright">${shadeControl()}</div>
-        <div class="cc-tile cc-wall"><span class="cc-caption">墙纸</span>${wallpaperChoices(true)}</div>
-      </div>`
+    case "control": return controlCenter()
     default: return ""
   }
 }
 export function networkStatus() {
-  return `<h2>${icon(navigator.onLine ? "wifi" : "offline",20)}${navigator.onLine ? "浏览器显示在线" : "浏览器显示离线"}</h2>
+  const online = networkOnline()
+  return `<h2>${icon(online ? "wifi" : "offline",20)}${online ? "浏览器显示在线" : "浏览器显示离线"}</h2>
     <p>项目介绍与 GitHub 资料已保存在页面内，离线也能浏览。外部站点需要网络。</p>
     <button class="text-btn" data-open="github">查看 GitHub 资料 ${icon("right",14)}</button>`
 }

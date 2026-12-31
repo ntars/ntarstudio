@@ -47,15 +47,15 @@
     radial-gradient(120% 100% at 86% 20%, #1a4b9c 0%, transparent 62%),
     linear-gradient(160deg, #0b1a34 0%, #0d2a58 42%, #07162f 100%);
 }
-:root[data-wall="iridescence"] .wallpaper {
+:root[data-wall="redwood"] .wallpaper {
   background:
-    radial-gradient(80% 92% at 12% 0%, #fff2c6 0%, transparent 54%),
-    linear-gradient(135deg, #ffb97a 0%, #ff8d92 22%, #d66bd8 42%, #7b7cf4 64%, #3eaee4 82%, #3ad2c0 100%);
+    radial-gradient(70% 58% at 72% 8%, rgb(255 238 200 / .9) 0 16%, transparent 58%),
+    linear-gradient(90deg, #2a1712 0 8%, #8f4f34 8% 16%, #3a1f18 16% 22%, #c57a4d 22% 29%, #4a2a1d 29% 36%, #2c1813 36% 43%, #a85e39 43% 50%, #3a1d14 50% 58%, #d08a55 58% 64%, #2f1a14 64% 72%, #8e4a30 72% 80%, #2a1611 80% 88%, #b56b43 88% 95%, #2f1a13 95% 100%);
 }
-:root[data-theme="dark"][data-wall="iridescence"] .wallpaper {
+:root[data-theme="dark"][data-wall="redwood"] .wallpaper {
   background:
-    radial-gradient(80% 92% at 12% 0%, #ffd991 0%, transparent 46%),
-    linear-gradient(135deg, #9d503e 0%, #a63c7e 22%, #5d359f 44%, #283b9e 66%, #175a8e 84%, #0d324e 100%);
+    radial-gradient(70% 58% at 72% 8%, rgb(255 190 130 / .55) 0 16%, transparent 58%),
+    linear-gradient(90deg, #130c0c 0 9%, #4b2921 9% 17%, #1d1110 17% 23%, #7a432f 23% 30%, #2a1915 30% 37%, #180f0e 37% 44%, #5f3524 44% 51%, #211310 51% 59%, #84492e 59% 65%, #1b110f 65% 73%, #4d2b20 73% 81%, #170f0d 81% 89%, #6a3b29 89% 96%, #1a100e 96% 100%);
 }
 :root[data-wall="macintosh"] .wallpaper {
   background:

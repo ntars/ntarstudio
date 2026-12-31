@@ -534,9 +534,11 @@ export function drawTahoe(ctx: Ctx, theme: ArtTheme = "light") {
   ctx.restore()
 }
 
-/* --------------------------- Iridescence --------------------------- */
+/* ----------------------------- Redwood ----------------------------- */
 
-export function drawIridescence(ctx: Ctx, theme: ArtTheme = "light") {
+// A California redwood grove at sunrise: layered trunks, warm light shafts,
+// low mist and fern-covered ground. Drawn procedurally on the 1536 × 864 board.
+export function drawRedwood(ctx: Ctx, theme: ArtTheme = "light") {
   const W = ctx.canvas.width, H = ctx.canvas.height
   const s = Math.max(W / 1536, H / 864)
   ctx.save()
@@ -547,79 +549,141 @@ export function drawIridescence(ctx: Ctx, theme: ArtTheme = "light") {
   ctx.beginPath(); ctx.rect(-4, -4, 1544, 872); ctx.clip()
   const dark = theme === "dark"
 
+  // Morning sky glimpsed through the canopy.
   ctx.beginPath(); ctx.rect(0, 0, 1536, 864)
-  linear(ctx, 180, -20, 1420, 880, dark
-    ? [[0, "#9c4c3f"], [.2, "#b03f7f"], [.42, "#6a3aa8"], [.65, "#2c3fa8"], [.84, "#1c7aa6"], [1, "#124c72"]]
-    : [[0, "#ffc16f"], [.18, "#ff8d86"], [.4, "#df6fd0"], [.62, "#7f7ef2"], [.82, "#45b9e6"], [1, "#3ed6c4"]])
+  linear(ctx, 520, -20, 760, 900, dark
+    ? [[0, "#2b2428"], [.28, "#4a3028"], [.58, "#2c2220"], [1, "#111014"]]
+    : [[0, "#fff1d4"], [.24, "#f7d7ae"], [.52, "#d8b487"], [.78, "#8b7f60"], [1, "#3c4030"]])
 
-  // Sun-fan ribbons radiating from above the upper left.
-  const apex: [number, number] = [360, -140]
-  const rays: [number, number, string][] = [
-    [40, 780, "rgba(255,247,214,.5)"],
-    [130, 900, "rgba(255,224,148,.34)"],
-    [220, 960, "rgba(255,178,132,.3)"],
-    [310, 1000, "rgba(255,146,178,.28)"],
-    [400, 1020, "rgba(214,140,235,.26)"],
-    [490, 1000, "rgba(150,152,250,.26)"],
-    [580, 960, "rgba(108,196,245,.26)"],
-    [670, 880, "rgba(96,226,220,.26)"],
-    [760, 800, "rgba(140,240,196,.18)"]
-  ]
-  for (const [angle, len, tone] of rays) {
-    const a = (angle * Math.PI) / 180
-    const ex = apex[0] + Math.cos(a) * len * 1.8
-    const ey = apex[1] + Math.sin(a) * len * 1.15
-    const spread = 0.14
-    const x1 = apex[0] + Math.cos(a - spread) * len * 1.8
-    const y1 = apex[1] + Math.sin(a - spread) * len * 1.15
-    const x2 = apex[0] + Math.cos(a + spread) * len * 1.8
-    const y2 = apex[1] + Math.sin(a + spread) * len * 1.15
+  // Low sun and mist blooms.
+  radial(ctx, 1080, 180, 620, dark ? "#f3b27a" : "#fff5d9", "transparent", dark ? .34 : .78, 1.25)
+  radial(ctx, 1080, 190, 180, dark ? "#ffd9a0" : "#ffffff", "transparent", dark ? .36 : .8, 1.1)
+  radial(ctx, 380, 700, 640, dark ? "#101722" : "#cfd9c2", "transparent", dark ? .5 : .28, 1.4)
+
+  // Distant grove silhouettes.
+  const distant: [number, number][] = [[90, 34], [190, 26], [280, 40], [450, 30], [570, 36], [690, 24], [820, 38], [960, 28], [1120, 34], [1250, 26], [1380, 38], [1480, 30]]
+  for (const [x, w] of distant) {
+    ctx.fillStyle = dark ? "rgba(28,24,26,.85)" : "rgba(86,92,68,.55)"
+    ctx.fillRect(x, 110, w, 760)
+    ctx.beginPath(); ctx.ellipse(x + w / 2, 120, w * 1.9, 130, 0, 0, Math.PI * 2); ctx.fill()
+  }
+
+  // Diagonal light shafts through the grove.
+  const apex: [number, number] = [1080, -80]
+  for (let i = 0; i < 5; i++) {
+    const a = (108 + i * 8.5) * Math.PI / 180
+    const spread = .042 + i * .004
+    const len = 1350
+    const x1 = apex[0] + Math.cos(a - spread) * len, y1 = apex[1] + Math.sin(a - spread) * len
+    const x2 = apex[0] + Math.cos(a + spread) * len, y2 = apex[1] + Math.sin(a + spread) * len
+    const ex = apex[0] + Math.cos(a) * len, ey = apex[1] + Math.sin(a) * len
     const g = ctx.createLinearGradient(apex[0], apex[1], ex, ey)
-    g.addColorStop(0, tone)
-    g.addColorStop(.5, tone.replace(/[\d.]+\)$/, ".12)"))
+    const tone = dark ? "255,205,150" : "255,246,214"
+    g.addColorStop(0, `rgba(${tone},${.34 - i * .035})`)
+    g.addColorStop(.55, `rgba(${tone},${.14 - i * .015})`)
     g.addColorStop(1, "transparent")
     ctx.fillStyle = g
     ctx.beginPath(); ctx.moveTo(apex[0], apex[1]); ctx.lineTo(x1, y1); ctx.lineTo(ex, ey); ctx.lineTo(x2, y2); ctx.closePath(); ctx.fill()
   }
 
-  // Glassy waves folding over the fan.
-  ctx.beginPath()
-  ctx.moveTo(-40, 560)
-  ctx.bezierCurveTo(260, 430, 520, 660, 820, 560)
-  ctx.bezierCurveTo(1080, 478, 1280, 640, 1580, 520)
-  ctx.lineTo(1580, 900); ctx.lineTo(-40, 900); ctx.closePath()
-  linear(ctx, 0, 520, 1536, 880, dark
-    ? [[0, "#5a3b95"], [.4, "#313c90"], [.75, "#1b648c"], [1, "#0f3c5e"]]
-    : [[0, "#cf7fe0"], [.35, "#776ff0"], [.68, "#3c9fe2"], [1, "#39d3c3"]], .82)
-  radial(ctx, 380, 520, 520, dark ? "#b16acb" : "#ffd2e6", "transparent", dark ? .2 : .34, 1.3)
-
-  ctx.beginPath()
-  ctx.moveTo(1640, 260)
-  ctx.bezierCurveTo(1320, 360, 1010, 520, 760, 700)
-  ctx.bezierCurveTo(660, 770, 560, 850, 470, 920)
-  ctx.lineTo(1640, 920); ctx.closePath()
-  linear(ctx, 1500, 300, 700, 880, dark
-    ? [[0, "#2d3f9e"], [.45, "#1f3d8a"], [1, "#0d214f"]]
-    : [[0, "#8a8cf7"], [.42, "#566ff0"], [.8, "#3d7fdc"], [1, "#2c6bbd"]], .86)
-  radial(ctx, 1280, 380, 540, dark ? "#7f8ed8" : "#fff1c9", "transparent", dark ? .28 : .5, 1.25)
-
-  // White-gold flare from the apex.
-  radial(ctx, 430, 60, 640, dark ? "#ffe6a6" : "#fff6d4", "transparent", dark ? .45 : .75, 1.2)
-  radial(ctx, 470, 60, 180, "#ffffff", "transparent", dark ? .35 : .8, 1.1)
-
-  // Fine streaks for the iridescent sheen.
-  for (let i = 0; i < 11; i++) {
-    const t = i / 10
-    ctx.strokeStyle = dark
-      ? `rgba(255,238,252,${.09 + .1 * (1 - t)})`
-      : `rgba(255,255,255,${.13 + .17 * (1 - t)})`
-    ctx.lineWidth = 1.4 + (1 - t) * 1.3
+  // Redwood trunks: bark gradients, vertical grooves and warm rim light.
+  type Trunk = [number, number, number, number]
+  const trunks: Trunk[] = [
+    [146, 92, -6, 0], [320, 54, 3, 0], [482, 108, 5, 0], [668, 42, -3, 0],
+    [788, 74, 2, 0], [934, 36, 4, 0], [1164, 88, -4, 0], [1328, 60, 3, 0], [1452, 102, -2, 0]
+  ]
+  for (const [x, w, lean] of trunks) {
+    ctx.save()
+    ctx.translate(x, 0)
+    ctx.transform(1, 0, lean / 520, 1, 0, 0)
+    const g = ctx.createLinearGradient(-w / 2, 0, w / 2, 0)
+    if (dark) {
+      g.addColorStop(0, "#1a1214"); g.addColorStop(.26, "#4b2a22"); g.addColorStop(.58, "#7c4430"); g.addColorStop(.82, "#b0663f"); g.addColorStop(1, "#3a211c")
+    } else {
+      g.addColorStop(0, "#4a2d23"); g.addColorStop(.24, "#8d5538"); g.addColorStop(.55, "#c07a4c"); g.addColorStop(.8, "#e7a26a"); g.addColorStop(1, "#6a3d2b")
+    }
+    ctx.fillStyle = g
     ctx.beginPath()
-    ctx.moveTo(apex[0] + 40, apex[1] + 80)
-    ctx.quadraticCurveTo(520 + t * 780, 180 + t * 480, 1536, 40 + t * 840)
-    ctx.stroke()
+    ctx.moveTo(-w * .42, 0); ctx.lineTo(w * .42, 0)
+    ctx.lineTo(w * .5, 880); ctx.lineTo(-w * .5, 880); ctx.closePath()
+    ctx.fill()
+    // Bark grooves.
+    for (let k = 0; k < Math.max(3, Math.round(w / 9)); k++) {
+      const t = (k + .5) / Math.max(3, Math.round(w / 9))
+      ctx.strokeStyle = dark ? `rgba(10,7,8,${.18 + (k % 2) * .1})` : `rgba(64,34,24,${.18 + (k % 2) * .1})`
+      ctx.lineWidth = 1.4 + (k % 3) * .6
+      const jitter = ((x * 7 + k * 53) % 21) - 10
+      ctx.beginPath()
+      ctx.moveTo(-w * .42 + t * w * .84, 0)
+      ctx.bezierCurveTo(-w * .42 + t * w * .84 + jitter, 300, -w * .46 + t * w * .92 - jitter, 588, -w * .5 + t * w, 880)
+      ctx.stroke()
+    }
+    // Warm rim on the sun-facing side.
+    ctx.strokeStyle = dark ? "rgba(255,186,120,.2)" : "rgba(255,224,170,.45)"
+    ctx.lineWidth = 2.2
+    ctx.beginPath(); ctx.moveTo(w * .44, 10); ctx.lineTo(w * .5, 870); ctx.stroke()
+    // Canopy shadow at the top of each trunk.
+    ctx.fillStyle = dark ? "rgba(12,12,14,.7)" : "rgba(38,52,34,.66)"
+    ctx.beginPath(); ctx.ellipse(0, 64, w * 1.55, 120, 0, 0, Math.PI * 2); ctx.fill()
+    ctx.restore()
   }
-  radial(ctx, 760, 430, 1020, "transparent", dark ? "#120318" : "#4a144f", dark ? .5 : .24, 1.2)
+
+  // Foliage clusters in the upper canopy.
+  const clusters: [number, number, number, string][] = [
+    [120, 70, 210, "26,46,30"], [360, 44, 250, "22,42,28"], [610, 86, 230, "30,52,32"],
+    [840, 50, 260, "24,44,30"], [1090, 72, 240, "32,54,34"], [1370, 58, 260, "22,40,28"]
+  ]
+  for (const [x, y, r, rgb] of clusters) {
+    ctx.fillStyle = dark ? `rgba(12,16,14,.82)` : `rgba(${rgb},.62)`
+    for (let k = 0; k < 4; k++) {
+      ctx.beginPath()
+      ctx.ellipse(x + (k - 1.5) * r * .32, y + (k % 2) * 26, r * .56, r * .32, (k - 1.5) * .18, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+  // Pendant branches with sunlit leaves.
+  for (const [x, y, r] of [[560, 190, 76], [1010, 230, 92], [1280, 170, 68]] as const) {
+    ctx.strokeStyle = dark ? "rgba(34,22,18,.9)" : "rgba(74,44,30,.85)"
+    ctx.lineWidth = 5
+    ctx.beginPath(); ctx.moveTo(x - r, y - 90); ctx.quadraticCurveTo(x, y - 40, x + r, y + 10); ctx.stroke()
+    ctx.fillStyle = dark ? "rgba(40,64,40,.75)" : "rgba(86,116,60,.72)"
+    for (let k = 0; k < 6; k++) {
+      ctx.beginPath()
+      ctx.ellipse(x - r * .8 + k * r * .32, y - 48 + Math.sin(k * 1.7) * 26, r * .24, r * .12, k * .5, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+
+  // Ground: ferns, duff and warm backlight.
+  ctx.beginPath()
+  ctx.moveTo(-20, 742)
+  ctx.bezierCurveTo(300, 706, 640, 770, 960, 734)
+  ctx.bezierCurveTo(1210, 706, 1400, 746, 1560, 720)
+  ctx.lineTo(1560, 880); ctx.lineTo(-20, 880); ctx.closePath()
+  linear(ctx, 0, 720, 0, 880, dark
+    ? [[0, "#181c14"], [.45, "#1a1b12"], [1, "#0b0c09"]]
+    : [[0, "#4f5b32"], [.42, "#394526"], [1, "#1f2716"]])
+  for (let i = 0; i < 26; i++) {
+    const x = (i * 67 + (i % 3) * 23) % 1540
+    const y = 760 + (i % 5) * 18
+    ctx.strokeStyle = dark ? `rgba(64,78,42,${.36 + (i % 3) * .1})` : `rgba(${78 + (i % 4) * 16},${106 + (i % 3) * 10},52,${.44 + (i % 3) * .12})`
+    ctx.lineWidth = 2.4
+    for (let k = 0; k < 4; k++) {
+      const a = -Math.PI / 2 + (k - 1.5) * .42
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + Math.cos(a) * 26 - 8, y - 18, x + Math.cos(a) * 54, y - 30 + Math.abs(k - 1.5) * 10); ctx.stroke()
+    }
+  }
+  // Mist bands low in the grove.
+  for (let i = 0; i < 3; i++) {
+    const y = 520 + i * 96
+    const g = ctx.createLinearGradient(0, y - 40, 0, y + 54)
+    g.addColorStop(0, "transparent")
+    g.addColorStop(.5, dark ? "rgba(188,170,150,.08)" : "rgba(255,244,220,.20)")
+    g.addColorStop(1, "transparent")
+    ctx.fillStyle = g
+    ctx.fillRect(0, y - 40, 1536, 94)
+  }
+  radial(ctx, 1080, 220, 560, dark ? "#ffbf85" : "#fff2c8", "transparent", dark ? .16 : .32, 1.15)
   ctx.restore()
 }
 

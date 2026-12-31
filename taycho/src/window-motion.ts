@@ -1,5 +1,5 @@
 import type { AppId } from "./shell.ts"
-import { motionOff } from "./preferences.ts"
+import { motionOff, prefs } from "./preferences.ts"
 
 type Target = { id: AppId; el: HTMLElement }
 type Pose = { rect: DOMRect; opacity: number }
@@ -88,11 +88,29 @@ export class WindowMotion {
     const slot = !closing && dockSlot(id)?.getBoundingClientRect()
     const target = slot && slot.width ? projected(base,slot,true) : "translate(0px,7px) scale(.964,.964)"
     const start = projected(base,prior.rect)
+    const genie = !closing && prefs.minimize === "genie"
     if (closing) {
       this.play(win,[
         {transform:start, opacity:prior.opacity},
         {transform:start+" scale(.968)", opacity:0}
       ],135,"ease-out",complete)
+    } else if (genie) {
+      // Genie: squeeze the window into the Dock slot while its sides taper
+      // into a funnel. Clip-path keeps the geometry testable mid-flight.
+      const dx0 = prior.rect.x + (prior.rect.width - base.width) / 2 - base.x
+      const dy0 = prior.rect.y + (prior.rect.height - base.height) / 2 - base.y
+      const sx0 = prior.rect.width / base.width, sy0 = prior.rect.height / base.height
+      const dx1 = slot && slot.width ? slot.x + slot.width / 2 - (base.x + base.width / 2) : 0
+      const dy1 = slot && slot.width ? slot.y + slot.height / 2 - (base.y + base.height / 2) : 34
+      const pose = (t: number) =>
+        `translate(${(dx0 + (dx1 - dx0) * t).toFixed(1)}px,${(dy0 + (dy1 - dy0) * t).toFixed(1)}px) scale(${(sx0 + (.18 - sx0) * t).toFixed(3)},${(sy0 + (.06 - sy0) * t).toFixed(3)})`
+      this.play(win,[
+        { transform: pose(0), clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", opacity: prior.opacity, offset: 0 },
+        { transform: pose(.08), clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", opacity: prior.opacity, offset: .18 },
+        { transform: pose(.45), clipPath: "polygon(6% 12%, 94% 12%, 100% 100%, 0% 100%)", opacity: .94, offset: .52 },
+        { transform: pose(.82), clipPath: "polygon(30% 58%, 70% 58%, 88% 100%, 12% 100%)", opacity: .58, offset: .84 },
+        { transform: pose(1), clipPath: "polygon(44% 86%, 56% 86%, 62% 100%, 38% 100%)", opacity: 0, offset: 1 }
+      ],360,"cubic-bezier(.42,.02,.25,1)",complete)
     } else {
       this.play(win,[
         {transform:start,opacity:prior.opacity},

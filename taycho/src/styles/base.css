@@ -39,12 +39,14 @@
   -webkit-font-smoothing: antialiased;
   --unit: 4px;
   --bar: 30px;
-  --dock-size: clamp(48px, 3.25vw, 52px);
+  --dock-size: calc(clamp(48px, 3.25vw, 52px) * var(--dock-scale, 1));
   --dock-gap: 16px;
   --dock-pad-top: 17px;
   --dock-pad-x: 15px;
   --dock-pad-bottom: 15px;
   --reserve: calc(var(--dock-size) + var(--dock-pad-top) + var(--dock-pad-bottom) + 18px + env(safe-area-inset-bottom));
+  --win-left: max(8px, env(safe-area-inset-left));
+  --win-right: max(8px, env(safe-area-inset-right));
   --space: clamp(22px, 2.35vw, 46px);
   --top: calc(var(--bar) + env(safe-area-inset-top));
   --curve: cubic-bezier(.22,.76,.24,1);
@@ -58,7 +60,7 @@
   /* Liquid Glass: level 0 is clearest, 1 the most opaque. Tint alphas stay
      low so the wallpaper shows through; sheen, rim and dispersion layers
      supply the glass body instead of a milky fill. */
-  --glass-level: .5;
+  --glass-level: 0;
   --glass-boost-dock: 0;
   --glass-boost-bar: 0;
   --glass-boost-frost: 0;
@@ -69,15 +71,17 @@
   --frost-rgb: 250 250 252;
   --vellum-rgb: 250 250 252;
   --panel-rgb: 248 248 250;
-  --glass-blur: saturate(180%) blur(calc(26px - 4px * var(--glass-level)));
+  --glass-blur: saturate(180%) blur(calc(24px - 3px * var(--glass-level)));
   --paper-blur: saturate(155%) blur(21px);
-  --dock-glass: rgb(var(--dock-rgb) / calc(.06 + .18 * var(--glass-level) + .12 * var(--glass-level) * var(--glass-level) + var(--glass-boost-dock)));
-  --bar-glass: rgb(var(--bar-rgb) / calc(.05 + .18 * var(--glass-level) + .1 * var(--glass-level) * var(--glass-level) + var(--glass-boost-bar)));
-  --pill-glass: rgb(var(--bar-rgb) / calc(.1 + .2 * var(--glass-level) + .1 * var(--glass-level) * var(--glass-level) + var(--glass-boost-bar)));
-  --pill-glass-hover: rgb(var(--bar-rgb) / calc(.16 + .22 * var(--glass-level) + .1 * var(--glass-level) * var(--glass-level) + var(--glass-boost-bar)));
-  --frost: rgb(var(--frost-rgb) / calc(.24 + .26 * var(--glass-level) + .12 * var(--glass-level) * var(--glass-level) + var(--glass-boost-frost)));
-  --vellum: rgb(var(--vellum-rgb) / calc(.27 + .25 * var(--glass-level) + .11 * var(--glass-level) * var(--glass-level) + var(--glass-boost-vellum)));
-  --panel: rgb(var(--panel-rgb) / calc(.22 + .28 * var(--glass-level) + .14 * var(--glass-level) * var(--glass-level) + var(--glass-boost-panel)));
+  --dock-glass: rgb(var(--dock-rgb) / calc(.12 + .2 * var(--glass-level) + .1 * var(--glass-level) * var(--glass-level) + var(--glass-boost-dock)));
+  --bar-glass: rgb(var(--bar-rgb) / calc(.12 + .2 * var(--glass-level) + .1 * var(--glass-level) * var(--glass-level) + var(--glass-boost-bar)));
+  --pill-glass: rgb(var(--bar-rgb) / calc(.18 + .24 * var(--glass-level) + .1 * var(--glass-level) * var(--glass-level) + var(--glass-boost-bar)));
+  --pill-glass-hover: rgb(var(--bar-rgb) / calc(.24 + .26 * var(--glass-level) + .1 * var(--glass-level) * var(--glass-level) + var(--glass-boost-bar)));
+  --frost: rgb(var(--frost-rgb) / calc(.3 + .24 * var(--glass-level) + .12 * var(--glass-level) * var(--glass-level) + var(--glass-boost-frost)));
+  --vellum: rgb(var(--vellum-rgb) / calc(.32 + .24 * var(--glass-level) + .11 * var(--glass-level) * var(--glass-level) + var(--glass-boost-vellum)));
+  --panel: rgb(var(--panel-rgb) / calc(.3 + .26 * var(--glass-level) + .12 * var(--glass-level) * var(--glass-level) + var(--glass-boost-panel)));
+  /* The tint value gives Liquid Glass a real accent wash at 100%. */
+  --glass-tint-layer: linear-gradient(rgb(var(--accent-rgb) / calc(.3 * var(--glass-level))), rgb(var(--accent-rgb) / calc(.3 * var(--glass-level))));
   --rim: inset 0 1px 0 rgb(255 255 255 / .72), inset 0 0 0 .5px rgb(0 0 0 / .07), inset 0 -1px 0 rgb(255 255 255 / .2), inset 1px 0 0 rgb(120 210 255 / .12), inset -1px 0 0 rgb(255 140 210 / .08);
   --glass-edge: linear-gradient(115deg, #ffffffe0, #ffffff26 26%, #bfefff33 44%, #ffc8ec2e 58%, #ffffff22 76%, #ffffffd9);
   --glass-glint: #ffffffee;
@@ -100,6 +104,20 @@
   --accent: var(--accent-blue);
   --selection: var(--accent-blue);
   --selection-ink: #fff;
+  --accent-blue-rgb: 10 124 255;
+  --accent-purple-rgb: 154 92 240;
+  --accent-pink-rgb: 255 95 162;
+  --accent-red-rgb: 255 69 58;
+  --accent-orange-rgb: 255 159 10;
+  --accent-yellow-rgb: 255 214 10;
+  --accent-green-rgb: 48 209 88;
+  --accent-graphite-rgb: 142 142 147;
+  --accent-rgb: var(--accent-blue-rgb);
+  --marker: var(--accent);
+  --marker-ink: #fff;
+  --settings-selected: rgb(209 209 214);
+  --settings-selected-ink: #1d1d1f;
+  --settings-toolbar-h: 52px;
   --ink: #1d1d1f;
   --muted: #6e6e73;
   --line: rgb(0 0 0 / .1);
@@ -155,10 +173,21 @@
   --pane: #1e1e20;
   --tint: rgb(10 132 255 / .18);
   --slider-track: rgb(255 255 255 / .16);
-  --settings-canvas: #1e1e20;
-  --settings-sidebar: rgb(42 42 45 / .92);
-  --settings-card: #2c2c2e;
-  --settings-field: rgb(255 255 255 / .08);
+  --accent-blue-rgb: 10 132 255;
+  --accent-purple-rgb: 191 138 255;
+  --accent-pink-rgb: 255 111 176;
+  --accent-red-rgb: 255 105 97;
+  --accent-orange-rgb: 255 159 10;
+  --accent-yellow-rgb: 255 214 10;
+  --accent-green-rgb: 48 209 88;
+  --accent-graphite-rgb: 152 152 157;
+  --settings-selected: rgb(54 53 55);
+  --settings-selected-ink: #fff;
+  /* Sampled from the macOS 27.3 System Settings window on this Mac. */
+  --settings-canvas: #242324;
+  --settings-sidebar: #282729;
+  --settings-card: #2b2a2b;
+  --settings-field: rgb(255 255 255 / .14);
   --shadow: 0 8px 26px -13px rgb(0 0 0 / .6);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -197,3 +226,39 @@ svg { display: block; flex-shrink: 0; }
 :root[data-accent="yellow"] { --accent: var(--accent-yellow); --selection: var(--accent-yellow); --selection-ink: #1d1d1f; }
 :root[data-accent="green"] { --accent: var(--accent-green); --selection: var(--accent-green); }
 :root[data-accent="graphite"] { --accent: var(--accent-graphite); --selection: var(--accent-graphite); }
+
+/* Text highlight marker colour (Appearance › 文本高亮标记颜色). */
+::selection { background: var(--marker); color: var(--marker-ink); }
+:root[data-marker="yellow"] { --marker: #ffd60a; --marker-ink: #1d1d1f; }
+:root[data-marker="green"] { --marker: #30d158; --marker-ink: #1d1d1f; }
+:root[data-marker="blue"] { --marker: #0a84ff; }
+:root[data-marker="pink"] { --marker: #ff5fa2; }
+:root[data-marker="purple"] { --marker: #9a5cf0; }
+
+/* Simulated display brightness from Control Center. */
+.screen-dim {
+  position: absolute; inset: 0; z-index: 90; pointer-events: none;
+  background: #000; opacity: var(--screen-dim, 0); transition: opacity var(--fast);
+}
+
+/* Accent colour channels for the Liquid Glass tint layer. */
+:root[data-accent="multicolor"], :root[data-accent="blue"] { --accent-rgb: var(--accent-blue-rgb); }
+:root[data-accent="purple"] { --accent-rgb: var(--accent-purple-rgb); }
+:root[data-accent="pink"] { --accent-rgb: var(--accent-pink-rgb); }
+:root[data-accent="red"] { --accent-rgb: var(--accent-red-rgb); }
+:root[data-accent="orange"] { --accent-rgb: var(--accent-orange-rgb); }
+:root[data-accent="yellow"] { --accent-rgb: var(--accent-yellow-rgb); }
+:root[data-accent="green"] { --accent-rgb: var(--accent-green-rgb); }
+:root[data-accent="graphite"] { --accent-rgb: var(--accent-graphite-rgb); }
+
+/* Window scrollbar preference (窗口 › 显示滚动条). */
+:root[data-scrollbars="auto"] :is(.app-body, .settings-scroll, .settings-nav, .floating) {
+  scrollbar-width: none;
+}
+:root[data-scrollbars="auto"] :is(.app-body, .settings-scroll, .settings-nav, .floating)::-webkit-scrollbar {
+  width: 0; height: 0; display: none;
+}
+:root[data-scrollbars="always"] :is(.app-body, .settings-scroll) {
+  scrollbar-gutter: stable;
+  scrollbar-color: rgb(128 128 134 / .55) transparent;
+}

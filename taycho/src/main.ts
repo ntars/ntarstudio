@@ -28,6 +28,20 @@ observeBattery()
 bindProjectStack()
 bindDock()
 
+// Auto-hide the menu bar until the pointer reaches the top edge or a menu
+// receives keyboard focus.
+const menubar = qs(".menubar")
+const revealBar = (on: boolean) => menubar.classList.toggle("peek", on)
+document.addEventListener("pointermove", event => {
+  if (!prefs.autoHideBar) { if (menubar.classList.contains("peek")) revealBar(false); return }
+  if (event.clientY <= 3 || menubar.matches(":hover") || menubar.contains(event.target as Node)) revealBar(true)
+  else if (!menubar.matches(":focus-within")) revealBar(false)
+}, { passive: true })
+document.addEventListener("focusin", event => {
+  if (prefs.autoHideBar && menubar.contains(event.target as Node)) revealBar(true)
+})
+document.addEventListener("preferences", () => { if (!prefs.autoHideBar) revealBar(false) })
+
 let toastTimer = 0
 function notify(message: string) {
   const toast = qs("#toast")

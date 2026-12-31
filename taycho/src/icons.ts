@@ -56,7 +56,13 @@ const lines = {
   building: "M4 21h16M6 21V3h9v18m0-12h4v12M9 7h3M9 11h3M9 15h3",
   sort: "M5 6h15 M5 12h10 M5 18h5",
   folderOpen: "M3 18V5h6l3 3h8v3M3 20l3-9h16l-3 9Z",
-  cloud: "M7 19a5 5 0 1 1 0-10 6 6 0 0 1 11 2 4 4 0 0 1 0 8Z"
+  cloud: "M7 19a5 5 0 1 1 0-10 6 6 0 0 1 11 2 4 4 0 0 1 0 8Z",
+  bluetooth: "M7 6.5 17 17.5 12 22V2l5 4.5L7 17.5",
+  airdrop: "M12 11.9a1.5 1.5 0 1 1 0-.1M8.8 14.7a4.7 4.7 0 0 1 0-6.6M15.2 8.1a4.7 4.7 0 0 1 0 6.6M6 17.5a8.7 8.7 0 0 1 0-12M18 5.5a8.7 8.7 0 0 1 0 12",
+  access: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7.6a1.4 1.4 0 1 1 0-.1M7.2 10.4l4.8 1.2 4.8-1.2M12 11.6v3.4m0 0-2.2 3.3m2.2-3.3 2.2 3.3",
+  battery: "M2.5 8.5q0-1.5 1.5-1.5h14q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5H4q-1.5 0-1.5-1.5ZM21 10.5v3M5.5 10h8v4h-8z",
+  more: "M5 12h.1M12 12h.1M19 12h.1",
+  share: "M12 15V3m0 0L8 7m4-4 4 4M5 12v7q0 2 2 2h10q2 0 2-2v-7"
 }
 export type Glyph = keyof typeof lines
 export function icon(name: Glyph, size = 18, fill = false) {

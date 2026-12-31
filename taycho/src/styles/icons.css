@@ -176,3 +176,9 @@
 .paper:before { content:""; position: absolute; top: -1px; right: -1px; width: 13px; height: 14px; background: var(--file-fold); border-radius: 0 0 0 4px; }
 .paper i { width: 66%; height: 20px; background: var(--file-lines); margin-top: 13px; }
 .paper b { font: 750 11px/1 "Segoe UI",sans-serif; letter-spacing: -.3px; color: var(--file-type); margin-bottom: 4px; }
+
+/* 图标与小组件样式: light / dark / automatic resolved on <html>. */
+:root { --icon-filter: brightness(1.04) saturate(1.05); --widget-filter: brightness(1.03); }
+:root[data-icon-style="dark"] { --icon-filter: brightness(.88) saturate(.95); --widget-filter: brightness(.94) saturate(.97); }
+:root[data-icon-style="light"] { --icon-filter: brightness(1.05) saturate(1.05); --widget-filter: brightness(1.03); }
+.app-icon, .project-icon { filter: var(--icon-filter); }

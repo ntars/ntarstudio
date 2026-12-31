@@ -31,11 +31,11 @@ function menubar() {
     </nav>
     <button data-tour class="bar-tour">${icon("book",15)} 作品漫游 ${icon("next",14)}</button>
     <nav class="status" aria-label="状态与快捷操作">
-      <button data-panel="network" title="网络状态" aria-label="网络状态">${icon(navigator.onLine ? "wifi" : "offline", 18)}</button>
-      <button data-panel="search" title="搜索（Ctrl / ⌘ K）" aria-label="搜索">${icon("search", 18)}</button>
-      <button data-panel="control" title="控制中心" aria-label="控制中心"><span class="toggle-glyph" aria-hidden="true"><i></i><i></i></span></button>
-      <span class="menubar-battery" data-battery role="img" aria-label="电池"><span class="battery-shell" aria-hidden="true"><i></i></span></span>
-      <button data-panel="today" aria-label="日期与时间" class="status-time"><span data-date></span><time data-time></time></button>
+      <button data-panel="network" data-status="network" title="网络状态" aria-label="网络状态">${icon(navigator.onLine ? "wifi" : "offline", 18)}</button>
+      <button data-panel="search" data-status="search" title="搜索（Ctrl / ⌘ K）" aria-label="搜索">${icon("search", 18)}</button>
+      <button data-panel="control" data-status="control" title="控制中心" aria-label="控制中心"><span class="toggle-glyph" aria-hidden="true"><i></i><i></i></span></button>
+      <span class="menubar-battery" data-battery data-status="battery" role="img" aria-label="电池"><span class="battery-shell" aria-hidden="true"><i></i></span></span>
+      <button data-panel="today" data-status="clock" aria-label="日期与时间" class="status-time"><span data-date></span><time data-time></time></button>
     </nav>
   </header>`
 }
@@ -97,6 +97,7 @@ export function desktop() {
     <div id="windows"></div>
     ${dock()}
     <div id="panels"></div>
+    <div class="screen-dim" aria-hidden="true"></div>
     <div id="toast" role="status" aria-live="polite"></div>`
 }
 export function updateTime(d = new Date(), hour12 = false) {

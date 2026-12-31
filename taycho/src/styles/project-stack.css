@@ -19,7 +19,7 @@
   position: relative; z-index: 1; min-height: 42px; border-radius: 24px;
   padding: 7px 15px 7px 11px; gap: 9px; pointer-events: auto;
   font-size: 13px; line-height: 1.4; font-weight: 530; letter-spacing: .025em;
-  background: var(--stack-fill); background-image: var(--glass-sheen); color: var(--stack-ink); box-shadow: var(--stack-shadow); text-shadow: var(--bar-caption);
+  background-color: var(--stack-fill); background-image: var(--glass-tint-layer), var(--glass-sheen); color: var(--stack-ink); box-shadow: var(--stack-shadow); text-shadow: var(--bar-caption);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   transition: transform var(--ease) var(--curve), opacity var(--fast);
 }
