@@ -95,22 +95,34 @@ export class WindowMotion {
         {transform:start+" scale(.968)", opacity:0}
       ],135,"ease-out",complete)
     } else if (genie) {
-      // Genie: squeeze the window into the Dock slot while its sides taper
-      // into a funnel. Clip-path keeps the geometry testable mid-flight.
+      // Genie: the window stretches toward the Dock while its sides curve into
+      // a funnel that narrows into the slot. Polygon clip-path interpolates
+      // cleanly between frames and stays inspectable mid-flight.
       const dx0 = prior.rect.x + (prior.rect.width - base.width) / 2 - base.x
       const dy0 = prior.rect.y + (prior.rect.height - base.height) / 2 - base.y
       const sx0 = prior.rect.width / base.width, sy0 = prior.rect.height / base.height
       const dx1 = slot && slot.width ? slot.x + slot.width / 2 - (base.x + base.width / 2) : 0
       const dy1 = slot && slot.width ? slot.y + slot.height / 2 - (base.y + base.height / 2) : 34
-      const pose = (t: number) =>
-        `translate(${(dx0 + (dx1 - dx0) * t).toFixed(1)}px,${(dy0 + (dy1 - dy0) * t).toFixed(1)}px) scale(${(sx0 + (.18 - sx0) * t).toFixed(3)},${(sy0 + (.06 - sy0) * t).toFixed(3)})`
+      const pose = (t: number, sy = sy0 + (.06 - sy0) * t) =>
+        `translate(${(dx0 + (dx1 - dx0) * t).toFixed(1)}px,${(dy0 + (dy1 - dy0) * t).toFixed(1)}px) scale(${(sx0 + (.18 - sx0) * t).toFixed(3)},${sy.toFixed(3)})`
+      // Eight-point funnel: the top stays wide, the bottom pinches into the slot.
+      const funnel = (top: number, bottom: number) => {
+        const mid1 = top + (bottom - top) * .42
+        const mid2 = top + (bottom - top) * .78
+        const pct = (value: number) => (value * 100).toFixed(2) + "%"
+        const points: [number, number][] = [
+          [top, 0], [1 - top, 0], [1 - mid1, .36], [1 - mid2, .7],
+          [1 - bottom, 1], [bottom, 1], [mid2, .7], [mid1, .36]
+        ]
+        return `polygon(${points.map(([x, y]) => pct(x) + " " + pct(y)).join(",")})`
+      }
       this.play(win,[
-        { transform: pose(0), clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", opacity: prior.opacity, offset: 0 },
-        { transform: pose(.08), clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", opacity: prior.opacity, offset: .18 },
-        { transform: pose(.45), clipPath: "polygon(6% 12%, 94% 12%, 100% 100%, 0% 100%)", opacity: .94, offset: .52 },
-        { transform: pose(.82), clipPath: "polygon(30% 58%, 70% 58%, 88% 100%, 12% 100%)", opacity: .58, offset: .84 },
-        { transform: pose(1), clipPath: "polygon(44% 86%, 56% 86%, 62% 100%, 38% 100%)", opacity: 0, offset: 1 }
-      ],360,"cubic-bezier(.42,.02,.25,1)",complete)
+        { transform: pose(0, sy0), clipPath: funnel(0, 0), opacity: prior.opacity, offset: 0 },
+        { transform: pose(.05, sy0 + .07), clipPath: funnel(.015, .07), opacity: prior.opacity, offset: .16 },
+        { transform: pose(.44), clipPath: funnel(.15, .34), opacity: .95, offset: .54 },
+        { transform: pose(.82), clipPath: funnel(.31, .45), opacity: .58, offset: .82 },
+        { transform: pose(1), clipPath: funnel(.45, .46), opacity: 0, offset: 1 }
+      ],380,"cubic-bezier(.4,.03,.22,1)",complete)
     } else {
       this.play(win,[
         {transform:start,opacity:prior.opacity},

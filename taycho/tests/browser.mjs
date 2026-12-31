@@ -7,7 +7,9 @@ import { resolve } from "node:path"
 import { chromium, firefox, webkit } from "playwright"
 import { serve } from "../scripts/preview.mjs"
 
-const engines = {chromium, firefox, webkit}
+// `chrome` drives the installed Google Chrome through Playwright's channel
+// option (the bundled Chromium download is optional).
+const engines = {chromium, chrome: chromium, firefox, webkit}
 const [engineName = "all", scenario = "all"] = process.argv.slice(2)
 const folder = new URL("../dist/",import.meta.url)
 const standalone = process.env.TAYCHO_HTML
@@ -16,7 +18,7 @@ const standalone = process.env.TAYCHO_HTML
 const data = JSON.parse(await readFile(new URL("../src/content/github.json",import.meta.url)))
 const pageCount = data.repos.filter(r=>!r.fork && r.name !== "ntars").length
 const asURL = value => new URL(value).hash
-const tasks = { desktop, mobile, resilience, layout, returns, projectIcons, materials, windowMotion, settings }
+const tasks = { desktop, mobile, resilience, layout, returns, projectIcons, materials, windowMotion, settings, polish }
 assert.ok(engineName === "all" || Object.hasOwn(engines,engineName),"Unknown browser")
 assert.ok(scenario === "all" || Object.hasOwn(tasks,scenario),"Unknown scenario")
 const server = await serve()
@@ -777,7 +779,8 @@ async function settings(browser) {
   await click(".win-terminal [data-op=close]")
   await page.waitForTimeout(300)
   await click("[data-dock=calendar]")
-  await page.waitForTimeout(500)
+  await find(".win-calendar").waitFor()
+  await page.waitForFunction(()=>[...document.querySelectorAll(".window")].every(el=>!el.getAnimations().length))
   const genie = await page.evaluate(()=>{
     const win = document.querySelector(".win-calendar")
     win.querySelector("[data-op=min]").click()
@@ -792,7 +795,8 @@ async function settings(browser) {
   await page.waitForTimeout(300)
   await find('.win-settings select[data-pref="minimize"]').selectOption("scale")
   await click("[data-dock=calendar]")
-  await page.waitForTimeout(500)
+  await find(".win-calendar").waitFor()
+  await page.waitForFunction(()=>[...document.querySelectorAll(".window")].every(el=>!el.getAnimations().length))
   const scaled = await page.evaluate(()=>{
     const win = document.querySelector(".win-calendar")
     win.querySelector("[data-op=min]").click()
@@ -946,10 +950,426 @@ async function settings(browser) {
   return result
 }
 
+
+async function polish(browser) {
+  const {page,find,click,press,finish} = await openPage(browser,{viewport:{width:1600,height:900}})
+  const root = find("html")
+  const settleWindows = () => page.waitForFunction(()=>[...document.querySelectorAll(".window")].every(el=>!el.getAnimations().length))
+  const dockTransform = () => find(".dock").evaluate(el=>{const m=new DOMMatrixReadOnly(getComputedStyle(el).transform); return {x:m.m41,y:m.m42}})
+  const dockHidden = async () => {
+    await page.waitForFunction(()=>{
+      const dock = document.querySelector(".dock")
+      const m = new DOMMatrixReadOnly(getComputedStyle(dock).transform)
+      return !dock.classList.contains("peek") && (document.documentElement.dataset.dockPos === "bottom" ? m.m42 > 95 : Math.abs(m.m41) > 80)
+    })
+  }
+  const zoomValues = () => page.evaluate(()=>[...document.querySelectorAll(".dock button")].map(b=>+b.style.getPropertyValue("--zoom")||0))
+  const clearDock = async () => {
+    await page.mouse.move(1,400)
+    await page.waitForFunction(()=>![...document.querySelectorAll(".dock button")].some(b=>b.style.getPropertyValue("--zoom")))
+  }
+
+  // ---- A. squircle icon masks and per-icon material ----
+  const icons = await page.evaluate(()=>{
+    const cs = (el, pseudo) => getComputedStyle(el, pseudo)
+    const list = [...document.querySelectorAll(".dock .app-icon")]
+    const defs = document.querySelector("#squircle")
+    return {
+      dock: list.length,
+      ids: document.querySelectorAll("#squircle").length,
+      units: defs?.getAttribute("clipPathUnits"),
+      path: defs?.querySelector("path")?.getAttribute("d") || "",
+      varMask: cs(document.documentElement).getPropertyValue("--squircle-mask").trim(),
+      clips: list.map(el=>cs(el).clipPath),
+      projectClips: [...document.querySelectorAll(".project-icon")].map(el=>cs(el).clipPath),
+      avatarClip: cs(document.querySelector(".profile-widget .avatar")).clipPath,
+      filters: list.map(el=>cs(el).filter),
+      shadows: list.map(el=>cs(el).boxShadow),
+      fontSize: list.map(el=>cs(el).fontSize),
+      afterContent: list.map(el=>cs(el,"::after").content),
+      afterBg: list.map(el=>cs(el,"::after").backgroundImage),
+      gear: list.filter(el=>el.classList.contains("ic-settings")).map(el=>el.querySelectorAll("svg path, svg circle").length)
+    }
+  })
+  assert.equal(icons.dock,9)
+  assert.equal(icons.ids,1)
+  assert.equal(icons.units,"objectBoundingBox")
+  assert.match(icons.path,/^M[\d.]+ [\d.]+(?:L[\d.]+ [\d.]+){40,}Z$/)
+  assert.match(icons.varMask,/squircle/)
+  for (const clip of [...icons.clips,...icons.projectClips,icons.avatarClip]) assert.ok(clip.includes("squircle"),clip)
+  for (const filter of icons.filters) assert.ok(filter.includes("drop-shadow"),filter)
+  for (const shadow of icons.shadows) {
+    const layers = shadow.split(/,(?=\s*rgba?\()/).map(part=>part.trim())
+    assert.ok(layers.length>=2 && layers.every(part=>part.endsWith("inset")),shadow)
+  }
+  for (const content of icons.afterContent) assert.ok(content==="none"||content==="normal",content)
+  for (const bg of icons.afterBg) assert.equal(bg,"none")
+  for (const size of icons.fontSize) assert.equal(size,"52px")
+  assert.ok(icons.gear.every(n=>n>=7),"Settings gear should be drawn as vector metalwork")
+
+  // ---- B. Dock proportions across desktop viewports ----
+  for (const [width,height] of [[1600,900],[1920,1080],[1440,900],[1280,720],[1024,768],[768,1024]]) {
+    await page.setViewportSize({width,height})
+    await page.waitForFunction(w=>document.querySelector("#root").offsetWidth===w,width)
+    await page.mouse.move(1,200)
+    const d = await page.evaluate(()=>{
+      const dock = document.querySelector(".dock"), r = dock.getBoundingClientRect()
+      const cs = getComputedStyle(dock)
+      const icon = dock.querySelector(".app-icon").getBoundingClientRect()
+      return {icon:icon.width,height:r.height,bottom:innerHeight-r.bottom,radius:cs.borderTopLeftRadius,gap:cs.columnGap,
+        padding:[cs.paddingTop,cs.paddingRight,cs.paddingBottom,cs.paddingLeft],overflow:r.left<0||r.right>innerWidth||r.top<0}
+    })
+    assert.ok(Math.abs(d.icon-52)<.05,`${width}×${height} icon ${d.icon}`)
+    assert.ok(Math.abs(d.height-84)<.15,`${width}×${height} dock height ${d.height}`)
+    assert.ok(Math.abs(d.bottom-6)<.15,`${width}×${height} bottom ${d.bottom}`)
+    assert.equal(d.radius,"34px")
+    assert.equal(d.gap,"16px")
+    assert.deepEqual(d.padding,["17px","15px","15px","15px"])
+    assert.equal(d.overflow,false)
+  }
+  await page.setViewportSize({width:1600,height:900})
+  await page.waitForFunction(()=>innerWidth===1600)
+
+  // ---- B. Menu bar, traffic lights, window radius/shadow ----
+  const bar = await page.evaluate(()=>{
+    const el = document.querySelector(".menubar"), r = el.getBoundingClientRect(), cs = getComputedStyle(el)
+    const time = el.querySelector(".status-time").getBoundingClientRect()
+    const center = r.top + r.height/2
+    return {
+      height:r.height, fontSize:cs.fontSize, paddingRight:cs.paddingRight, rightGap:innerWidth-time.right,
+      status:[...el.querySelectorAll(".status > *")].filter(n=>!n.hidden&&n.offsetWidth).map(n=>{const b=n.getBoundingClientRect();return b.top+b.height/2}),
+      icons:[...el.querySelectorAll(".status svg")].map(n=>{const b=n.getBoundingClientRect();return b.top+b.height/2}),
+      center
+    }
+  })
+  assert.ok(Math.abs(bar.height-30)<.1)
+  assert.equal(bar.fontSize,"13.5px")
+  assert.ok(Math.abs(parseFloat(bar.paddingRight)-18)<.1)
+  assert.ok(bar.rightGap>=18&&bar.rightGap<=22,"menu bar right gap "+bar.rightGap)
+  for (const y of [...bar.status,...bar.icons]) assert.ok(Math.abs(y-bar.center)<1.2,"status item vertical center "+y)
+
+  await click("[data-dock=settings]")
+  await find(".win-settings").waitFor()
+  await settleWindows()
+  await click('.settings-list [data-settings-section="desktop"]')
+  await page.waitForTimeout(80)
+  const chrome = await page.evaluate(()=>{
+    const win = document.querySelector(".win-settings"), wr = win.getBoundingClientRect()
+    const title = win.querySelector(".titlebar").getBoundingClientRect()
+    const lights = [...win.querySelectorAll(".lights button")].map(b=>{
+      const r = b.getBoundingClientRect(), around = getComputedStyle(b,"::before")
+      return {x:r.left+r.width/2,y:r.top+r.height/2,w:parseFloat(around.width),h:parseFloat(around.height)}
+    })
+    const cs = getComputedStyle(win)
+    const row = win.querySelector("[data-toggle=dockAutoHide]"), rowRect = row.getBoundingClientRect()
+    const track = row.querySelector("i").getBoundingClientRect()
+    const knob = getComputedStyle(row.querySelector("i"),"::before")
+    const search = win.querySelector(".settings-search").getBoundingClientRect()
+    return {
+      radius:parseFloat(cs.borderTopLeftRadius), shadow:cs.boxShadow, outline:cs.outlineColor, outlineWidth:cs.outlineWidth,
+      titlebar:title.height, lights, origin:[wr.left,wr.top],
+      row:rowRect.height, switchSize:[track.width,track.height], knob:[parseFloat(knob.width),parseFloat(knob.height)],
+      search:search.height, searchBg:getComputedStyle(win.querySelector(".settings-search")).backgroundColor
+    }
+  })
+  assert.equal(chrome.radius,15)
+  assert.ok(chrome.shadow!=="none" && (chrome.shadow.match(/rgb/g)||[]).length>=3,chrome.shadow)
+  assert.ok(!chrome.outline.includes("10, 124, 255") && parseFloat(chrome.outlineWidth)<=1,chrome.outline+" "+chrome.outlineWidth)
+  assert.ok(Math.abs(chrome.titlebar-52)<.1)
+  assert.ok(chrome.lights.every(l=>Math.abs(l.w-13)<.05&&Math.abs(l.h-13)<.05),JSON.stringify(chrome.lights))
+  for (let i=1;i<chrome.lights.length;i++) assert.ok(Math.abs(chrome.lights[i].x-chrome.lights[i-1].x-23)<.1)
+  assert.ok(Math.abs(chrome.lights[0].x-chrome.origin[0]-24.5)<2,"first light x "+(chrome.lights[0].x-chrome.origin[0]))
+  assert.ok(Math.abs(chrome.lights[0].y-chrome.origin[1]-26)<1.2,"settings light y "+(chrome.lights[0].y-chrome.origin[1]))
+  assert.ok(Math.abs(chrome.row-37)<.6,"setting row "+chrome.row)
+  assert.ok(Math.abs(chrome.switchSize[0]-35)<.1&&Math.abs(chrome.switchSize[1]-20)<.1,JSON.stringify(chrome.switchSize))
+  assert.ok(Math.abs(chrome.knob[0]-16)<.1&&Math.abs(chrome.knob[1]-16)<.1,JSON.stringify(chrome.knob))
+  assert.ok(Math.abs(chrome.search-30)<.1,"search height "+chrome.search)
+  assert.equal(chrome.searchBg,"rgba(0, 0, 0, 0.07)")
+  await page.emulateMedia({colorScheme:"dark"})
+  await find('html[data-theme="dark"]').waitFor()
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector(".win-settings .settings-search")).backgroundColor==="rgba(255, 255, 255, 0.18)")
+  await page.emulateMedia({colorScheme:"light"})
+  await find('html[data-theme="light"]').waitFor()
+
+  // ---- C. Dock positions (left / right) with vertical magnification ----
+  const positionReport = {}
+  for (const pos of ["left","right"]) {
+    await find('.win-settings select[data-pref="dockPosition"]').selectOption(pos)
+    await page.waitForFunction(()=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".dock")).transform).m41)<.5)
+    await page.mouse.move(800,400)
+    const dockInfo = await page.evaluate(()=>{
+      const dock = document.querySelector(".dock"), r = dock.getBoundingClientRect(), cs = getComputedStyle(dock)
+      const host = document.querySelector("#windows").getBoundingClientRect()
+      return {dir:cs.flexDirection,left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,hostLeft:host.left,hostRight:innerWidth-host.right}
+    })
+    assert.equal(dockInfo.dir,"column")
+    if (pos === "left") {
+      assert.ok(dockInfo.left<20 && dockInfo.top>=0 && dockInfo.bottom<=900 && dockInfo.hostLeft>100,JSON.stringify(dockInfo))
+    } else {
+      assert.ok(dockInfo.right>1580 && dockInfo.top>=0 && dockInfo.bottom<=900 && dockInfo.hostRight>100,JSON.stringify(dockInfo))
+    }
+    const icon = await find("[data-dock=mail]").boundingBox()
+    await page.mouse.move(icon.x+icon.width/2,icon.y+icon.height/2)
+    await page.waitForFunction(()=>{
+      const b = document.querySelector("[data-dock=mail]")
+      return Number(b.style.getPropertyValue("--zoom"))>1.9 && b.querySelector(".app-icon").getBoundingClientRect().width>100
+    })
+    const vertical = await page.evaluate(()=>{
+      const b = document.querySelector("[data-dock=mail]"), dock = document.querySelector(".dock")
+      const r = b.querySelector(".app-icon").getBoundingClientRect()
+      return {zoom:+b.style.getPropertyValue("--zoom"),lift:b.style.getPropertyValue("--lift"),spread:parseFloat(b.style.getPropertyValue("--spread")),width:r.width,grow:parseFloat(dock.style.getPropertyValue("--dock-grow")),dockW:dock.getBoundingClientRect().width}
+    })
+    assert.ok(vertical.width>100&&vertical.width<103,"vertical magnified tile "+vertical.width)
+    assert.equal(vertical.lift,"0.00px")
+    if (pos === "left") assert.ok(vertical.spread>0,JSON.stringify(vertical))
+    else assert.ok(vertical.spread<0,JSON.stringify(vertical))
+    assert.ok(vertical.grow>20 && Math.abs(vertical.dockW-(pos==="left"?82:82)-vertical.grow)<1.5,JSON.stringify(vertical))
+    positionReport[pos] = {width:Math.round(vertical.width),grow:Math.round(vertical.grow)}
+    await clearDock()
+  }
+  await find('.win-settings select[data-pref="dockPosition"]').selectOption("bottom")
+  await page.waitForFunction(()=>{
+    const m = new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".dock")).transform)
+    return Math.abs(m.m42)<.5 && Math.abs(m.m41+317)<1
+  })
+
+  // ---- C. Auto-hide: edge reveal, grace zone, delayed hide ----
+  await click('[data-toggle="dockAutoHide"]')
+  assert.equal(await root.getAttribute("data-dock-autohide"),"on")
+  await click(".win-settings [data-op=close]")
+  await page.waitForTimeout(320)
+  await page.mouse.move(800,400)
+  await dockHidden()
+  assert.equal(await find(".dock").evaluate(el=>el.classList.contains("peek")),false)
+  const transition = await find(".dock").evaluate(el=>getComputedStyle(el).transition)
+  assert.ok(transition.includes("transform") && transition.includes("0.26s"),transition)
+  // Enter from the screen edge and keep moving into the revealed dock area.
+  await page.mouse.move(800,899)
+  await page.mouse.move(800,850)
+  await page.waitForFunction(()=>document.querySelector(".dock").classList.contains("peek") && Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".dock")).transform).m42)<1)
+  await page.waitForTimeout(320)
+  assert.ok(Math.abs((await dockTransform()).y)<1,"Dock stays revealed while pointer is in its grace zone")
+  await page.mouse.move(800,620)
+  await page.waitForTimeout(70)
+  assert.equal(await find(".dock").evaluate(el=>el.classList.contains("peek")),true,"Dock hides after a short grace delay")
+  await dockHidden()
+  // Left edge auto-hide, then disable it again.
+  await page.mouse.move(800,899)
+  await page.waitForFunction(()=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".dock")).transform).m42)<1)
+  await click("[data-dock=settings]")
+  await find(".win-settings").waitFor()
+  await settleWindows()
+  await click('.settings-list [data-settings-section="desktop"]')
+  await find('.win-settings select[data-pref="dockPosition"]').selectOption("left")
+  await page.waitForFunction(()=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".dock")).transform).m42+317)<1)
+  await click(".win-settings [data-op=close]")
+  await page.waitForTimeout(320)
+  await page.mouse.move(800,400)
+  await dockHidden()
+  await page.mouse.move(3,450)
+  await page.mouse.move(52,450)
+  await page.waitForFunction(()=>document.querySelector(".dock").classList.contains("peek") && Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".dock")).transform).m41)<1)
+  await page.waitForTimeout(320)
+  assert.ok(Math.abs((await dockTransform()).x)<1,"Left Dock stays revealed while pointer is inside")
+  await page.mouse.move(800,450)
+  await dockHidden()
+  await page.mouse.move(3,450)
+  await page.waitForFunction(()=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(document.querySelector(".dock")).transform).m41)<1)
+  await click("[data-dock=settings]")
+  await find(".win-settings").waitFor()
+  await settleWindows()
+  await click('.settings-list [data-settings-section="desktop"]')
+  await find('.win-settings select[data-pref="dockPosition"]').selectOption("bottom")
+  await click('[data-toggle="dockAutoHide"]')
+  assert.equal(await root.getAttribute("data-dock-autohide"),"off")
+  await click(".win-settings [data-op=close]")
+  await page.waitForTimeout(320)
+  await page.mouse.move(1,400)
+
+  // ---- C. Magnification: 102pt peak, smooth neighbours, 1px continuity ----
+  const centers = await page.evaluate(()=>[...document.querySelectorAll(".dock button")].map(b=>{const r=b.getBoundingClientRect();return r.left+r.width/2}))
+  const dockBox = await find(".dock").boundingBox()
+  const pointerY = dockBox.y + 17 + 26
+  await page.mouse.move(centers[4],pointerY)
+  await page.waitForFunction(()=>{
+    const b = document.querySelectorAll(".dock button")[4]
+    return Number(b.style.getPropertyValue("--zoom"))>1.9 && b.querySelector(".app-icon").getBoundingClientRect().width>100
+  })
+  const peak = await page.evaluate(()=>[...document.querySelectorAll(".dock button")].map(b=>{
+    const icon = b.querySelector(".app-icon").getBoundingClientRect()
+    return {w:icon.width,z:+b.style.getPropertyValue("--zoom"),cx:icon.x+icon.width/2}
+  }))
+  assert.ok(peak[4].w>101&&peak[4].w<102.4,"magnified tile "+peak[4].w)
+  assert.ok(peak[3].z>1.4&&peak[5].z>1.4,"adjacent neighbours should grow smoothly "+JSON.stringify(peak.map(p=>p.z)))
+  assert.ok(peak[2].z>1&&peak[6].z>1,"second neighbours should ease in")
+  assert.ok(Math.abs(peak[0].z-1)<.001&&Math.abs(peak[8].z-1)<.001,"far icons stay at rest")
+  assert.ok(Math.abs(peak[3].cx-centers[3]-0)<6 && peak[3].w<90,"neighbour artwork follows the cursor")
+  await page.mouse.move(centers[4]+20,pointerY)
+  await page.waitForTimeout(150)
+  const near1 = await zoomValues()
+  await page.mouse.move(centers[4]+21,pointerY)
+  await page.waitForTimeout(150)
+  const near2 = await zoomValues()
+  assert.ok(Math.max(...near1.map((v,i)=>Math.abs(v-near2[i])))<.08,"1px pointer move should not jump")
+  await clearDock()
+  await page.waitForFunction(()=>[...document.querySelectorAll(".dock button")].every(b=>b.querySelector(".app-icon").getBoundingClientRect().width<52.1))
+
+  // ---- C. Bounce, genie funnel and reduced motion ----
+  await click("[data-dock=about]")
+  await find(".win-about").waitFor()
+  const bounce = await find("[data-dock=about] .app-icon").evaluate(el=>{
+    const a = el.getAnimations().find(x=>String(x.effect?.getKeyframes?.().map(k=>k.transform).join(" ")).includes("-18px"))
+    return a ? {duration:a.effect.getTiming().duration,frames:a.effect.getKeyframes().length} : null
+  })
+  assert.ok(bounce && bounce.duration===640 && bounce.frames>=4,JSON.stringify(bounce))
+  await click(".win-about [data-op=close]")
+  await page.waitForTimeout(250)
+
+  await click("[data-dock=terminal]")
+  await find(".win-terminal").waitFor()
+  await settleWindows()
+  const normalChrome = await page.evaluate(()=>{
+    const win = document.querySelector(".win-terminal"), wr = win.getBoundingClientRect()
+    const title = win.querySelector(".titlebar").getBoundingClientRect()
+    const lights = [...win.querySelectorAll(".lights button")].map(b=>{
+      const r = b.getBoundingClientRect(), dot = getComputedStyle(b,"::before")
+      return {x:r.left+r.width/2,y:r.top+r.height/2,w:parseFloat(dot.width),h:parseFloat(dot.height)}
+    })
+    return {titlebar:title.height,radius:parseFloat(getComputedStyle(win).borderTopLeftRadius),lights,origin:[wr.left,wr.top]}
+  })
+  assert.ok(Math.abs(normalChrome.titlebar-38)<.1)
+  assert.equal(normalChrome.radius,15)
+  assert.ok(normalChrome.lights.every(l=>Math.abs(l.w-13)<.05&&Math.abs(l.h-13)<.05))
+  for (let i=1;i<normalChrome.lights.length;i++) assert.ok(Math.abs(normalChrome.lights[i].x-normalChrome.lights[i-1].x-23)<.1)
+  assert.ok(Math.abs(normalChrome.lights[0].x-normalChrome.origin[0]-23.5)<2,"titlebar light x "+(normalChrome.lights[0].x-normalChrome.origin[0]))
+  assert.ok(Math.abs(normalChrome.lights[0].y-normalChrome.origin[1]-19)<1.1,"titlebar light y "+(normalChrome.lights[0].y-normalChrome.origin[1]))
+  const genie = await page.evaluate(()=>{
+    const win = document.querySelector(".win-terminal")
+    win.querySelector("[data-op=min]").click()
+    const a = win.getAnimations()[0]
+    a.pause()
+    a.currentTime = Number(a.effect.getTiming().duration) * .5
+    const style = getComputedStyle(win)
+    const clip = style.clipPath, opacity = parseFloat(style.opacity)
+    a.cancel()
+    win.dataset.departing && delete win.dataset.departing
+    return {clip,opacity}
+  })
+  const shape = genie.clip.match(/polygon\(([^)]+)\)/)
+  assert.ok(shape,"genie uses a polygon clip")
+  const points = shape[1].split(",").map(p=>p.trim().split(/\s+/).map(v=>parseFloat(v)))
+  assert.ok(points.length>=8,"genie funnel uses curved sides: "+points.length)
+  const topInset = Math.min(...points.filter(p=>p[1]===0).map(p=>p[0]))
+  const bottomInset = Math.min(...points.filter(p=>p[1]===100).map(p=>p[0]))
+  assert.ok(topInset>2 && bottomInset>topInset+5,`funnel narrows toward the Dock: top ${topInset} bottom ${bottomInset}`)
+  assert.ok(genie.opacity<1 && genie.opacity>0,"genie fades mid-flight")
+  await page.evaluate(()=>document.querySelector(".win-terminal").remove())
+
+  await page.emulateMedia({reducedMotion:"reduce"})
+  await find('html[data-motion="reduce"]').waitFor()
+  await page.mouse.move(centers[2],pointerY)
+  await page.waitForTimeout(180)
+  assert.equal(await find(".dock").evaluate(el=>el.hasAttribute("data-tracking")),false)
+  assert.ok((await zoomValues()).every(v=>v===0))
+  await click("[data-dock=calendar]")
+  await find(".win-calendar").waitFor()
+  assert.equal(await find("[data-dock=calendar] .app-icon").evaluate(el=>el.getAnimations().length),0)
+  assert.equal(await find(".win-calendar").evaluate(el=>el.getAnimations().length),0)
+  await find(".win-calendar").evaluate(el=>el.querySelector("[data-op=min]").click())
+  assert.equal(await find(".win-calendar").evaluate(el=>el.getAnimations().length),0)
+  assert.ok(await find(".win-calendar").isHidden())
+  await page.emulateMedia({reducedMotion:"no-preference"})
+  await find('html[data-motion="full"]').waitFor()
+
+  // ---- C. Liquid Glass: tint 0/100 modules + control center ----
+  await page.mouse.move(1,400)
+  await click("[data-panel=control]")
+  await find(".panel-control").waitFor()
+  const glassRead = () => page.evaluate(()=>{
+    const module = document.querySelector(".panel-control .cc-module"), cs = getComputedStyle(module)
+    const dock = getComputedStyle(document.querySelector(".dock"))
+    const alpha = value => { const m = value.match(/rgba?\([^)]*?([\d.]+)\)$/); return value.startsWith("rgba") ? parseFloat(m[1]) : 1 }
+    return {module:cs.backgroundColor,moduleFilter:cs.backdropFilter||cs.webkitBackdropFilter,dock:dock.backgroundColor,dockAlpha:alpha(dock.backgroundColor)}
+  })
+  const clearGlass = await glassRead()
+  assert.ok(clearGlass.moduleFilter.includes("blur"),clearGlass.moduleFilter)
+  await find(".panel-control [data-glass]").evaluate(el=>{el.value="100";el.dispatchEvent(new Event("input",{bubbles:true}))})
+  assert.equal(await root.getAttribute("data-glass"),"opaque")
+  await page.waitForFunction(previous=>getComputedStyle(document.querySelector(".panel-control .cc-module")).backgroundColor!==previous,clearGlass.module)
+  const tintedGlass = await glassRead()
+  assert.notEqual(tintedGlass.module,clearGlass.module)
+  assert.ok(tintedGlass.dockAlpha>clearGlass.dockAlpha+.2,`${clearGlass.dockAlpha} -> ${tintedGlass.dockAlpha}`)
+  await find(".panel-control [data-glass]").evaluate(el=>{el.value="0";el.dispatchEvent(new Event("input",{bubbles:true}))})
+  await press("Escape")
+
+  // ---- C. Wallpaper thumbnails: light/dark consistency + redwood ----
+  await click("[data-dock=wallpapers]")
+  await find(".win-wallpapers").waitFor()
+  await settleWindows()
+  const lightThumbs = await page.evaluate(()=>[...document.querySelectorAll(".win-wallpapers [data-preset]")].map(b=>b.querySelector(".wall-thumb").style.backgroundImage||getComputedStyle(b.querySelector(".wall-thumb")).backgroundImage))
+  assert.equal(lightThumbs.length,9)
+  assert.ok(lightThumbs.every(v=>v&&v!=="none"),"all thumbnails have procedural art")
+  await page.emulateMedia({colorScheme:"dark"})
+  await find('html[data-theme="dark"]').waitFor()
+  const darkThumbs = await page.evaluate(()=>[...document.querySelectorAll(".win-wallpapers [data-preset]")].map(b=>getComputedStyle(b.querySelector(".wall-thumb")).backgroundImage))
+  const nameIndex = await page.evaluate(()=>[...document.querySelectorAll(".win-wallpapers [data-preset]")].map(b=>b.dataset.preset))
+  for (const key of ["celosia","tahoe","redwood","macintosh"]) {
+    const i = nameIndex.indexOf(key)
+    assert.notEqual(darkThumbs[i],lightThumbs[i],key+" thumbnail should adapt to dark appearance")
+  }
+  const thumbBox = await find('.win-wallpapers [data-preset="redwood"] .wall-thumb').boundingBox()
+  assert.ok(thumbBox.width>60 && thumbBox.height>35)
+  const redwood = await find('.win-wallpapers [data-preset="redwood"] .wall-thumb').evaluate(el=>{
+    const before = getComputedStyle(el,"::before"), after = getComputedStyle(el,"::after")
+    return {before:before.content,after:after.content,afterClip:before.clipPath!=="none"?before.clipPath:after.clipPath}
+  })
+  assert.equal(redwood.before,'""')
+  assert.ok(redwood.afterClip && redwood.afterClip!=="none","redwood thumbnail has canopy and ground layers")
+  await click('.win-wallpapers [data-preset="redwood"]')
+  await find('.wallpaper[data-rendered=redwood]').waitFor()
+  assert.equal(await root.getAttribute("data-wall"),"redwood")
+  await page.emulateMedia({colorScheme:"light"})
+  await find('html[data-theme="light"]').waitFor()
+  await click("[data-dock=wallpapers]")
+  await page.waitForTimeout(120)
+  await page.mouse.move(1,400)
+
+  // ---- C. No backdrop-filter fallback ----
+  const fallback = await openPage(browser,{viewport:{width:1600,height:900}},served,()=>{
+    const original = CSS.supports.bind(CSS)
+    CSS.supports = (feature,...rest)=>String(feature).includes("backdrop-filter") ? false : original(feature,...rest)
+  })
+  assert.equal(await fallback.find("html").getAttribute("data-material"),"solid")
+  await fallback.click("[data-panel=control]")
+  await fallback.find(".panel-control").waitFor()
+  const baked = await fallback.page.evaluate(()=>{
+    const cs = s => getComputedStyle(document.querySelector(s))
+    const filter = el => el.backdropFilter || el.webkitBackdropFilter
+    return {
+      dock:[cs(".dock").backgroundColor,filter(cs(".dock"))],
+      module:[cs(".cc-module").backgroundColor,filter(cs(".cc-module"))],
+      panel:filter(cs(".panel-control")),
+      widget:filter(cs(".profile-widget")),
+      menubar:[cs(".menubar").backgroundColor,filter(cs(".menubar"))]
+    }
+  })
+  assert.equal(baked.dock[1],"none")
+  assert.equal(baked.module[1],"none")
+  assert.equal(baked.panel,"none")
+  assert.equal(baked.widget,"none")
+  assert.equal(baked.menubar[1],"none")
+  assert.ok(!baked.dock[0].startsWith("rgba("),baked.dock[0])
+  assert.ok(!baked.module[0].startsWith("rgba("),baked.module[0])
+  assert.notEqual(baked.menubar[0],"rgba(0, 0, 0, 0)")
+  await fallback.finish()
+  return {positionReport,...await finish()}
+}
+
 try {
   for (const [type,engine] of Object.entries(engines)) {
     if (engineName !== "all" && type !== engineName) continue
-    const browser = await engine.launch()
+    if (engineName === "all" && type === "chrome") continue
+    const browser = await engine.launch(type === "chrome" || process.env.TAYCHO_CHANNEL === "chrome" ? { channel: "chrome" } : {})
     try {
       console.log(type,browser.version())
       for (const [name,run] of Object.entries(tasks)) {

@@ -39,7 +39,7 @@
   -webkit-font-smoothing: antialiased;
   --unit: 4px;
   --bar: 30px;
-  --dock-size: calc(clamp(48px, 3.25vw, 52px) * var(--dock-scale, 1));
+  --dock-size: calc(52px * var(--dock-scale, 1));
   --dock-gap: 16px;
   --dock-pad-top: 17px;
   --dock-pad-x: 15px;
@@ -55,7 +55,7 @@
   --radius: 15px;
   --tile-radius: 20px;
   --float-shadow: 0 0 0 .5px rgb(0 0 0 / .12), 0 12px 28px -12px rgb(0 0 0 / .22), 0 34px 74px -30px rgb(0 0 0 / .32);
-  --modal-shadow: 0 0 0 .5px rgb(0 0 0 / .16), 0 32px 72px -16px rgb(0 0 0 / .44), 0 12px 26px -12px rgb(0 0 0 / .28), 0 2px 8px rgb(0 0 0 / .1);
+  --modal-shadow: 0 0 0 .5px rgb(0 0 0 / .14), 0 30px 68px -18px rgb(0 0 0 / .42), 0 12px 26px -14px rgb(0 0 0 / .26), 0 2px 8px rgb(0 0 0 / .08);
 
   /* Liquid Glass: level 0 is clearest, 1 the most opaque. Tint alphas stay
      low so the wallpaper shows through; sheen, rim and dispersion layers
@@ -130,6 +130,7 @@
   --settings-sidebar: rgb(232 232 236 / .88);
   --settings-card: #fff;
   --settings-field: rgb(0 0 0 / .06);
+  --settings-search: rgb(0 0 0 / .07);
   --shadow: 0 6px 22px -12px rgb(0 0 0 / .25);
   --reveal: arrive var(--ease) var(--curve);
 }
@@ -154,7 +155,7 @@
   --glass-rim: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 .5px rgb(255 255 255 / .09), inset 0 -1px 0 rgb(0 0 0 / .28);
   --glass-dispersion: inset 1px 1px 0 rgb(110 190 255 / .11), inset -1px -1px 0 rgb(255 130 200 / .07);
   --float-shadow: 0 0 0 .5px rgb(0 0 0 / .55), 0 14px 34px -14px rgb(0 0 0 / .7), 0 38px 84px -34px rgb(0 0 0 / .8);
-  --modal-shadow: 0 0 0 .5px rgb(0 0 0 / .68), 0 34px 78px -16px rgb(0 0 0 / .76), 0 12px 28px -12px rgb(0 0 0 / .52);
+  --modal-shadow: 0 0 0 .5px rgb(0 0 0 / .62), 0 32px 76px -16px rgb(0 0 0 / .74), 0 12px 28px -12px rgb(0 0 0 / .5), 0 2px 8px rgb(0 0 0 / .3);
   --accent-blue: #0a84ff;
   --accent-purple: #bf8aff;
   --accent-pink: #ff6fb0;
@@ -188,6 +189,7 @@
   --settings-sidebar: #282729;
   --settings-card: #2b2a2b;
   --settings-field: rgb(255 255 255 / .14);
+  --settings-search: rgb(255 255 255 / .18);
   --shadow: 0 8px 26px -13px rgb(0 0 0 / .6);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }

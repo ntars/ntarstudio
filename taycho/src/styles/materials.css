@@ -26,6 +26,7 @@
 :root[data-material="solid"] {
   --glass-blur: none;
   --paper-blur: none;
+  --cc-blur: none;
   --glass-sheen: none;
   --glass-tint-layer: none;
   --glass-dispersion: none;
@@ -52,7 +53,9 @@
 }
 :root[data-material="solid"] .dock button > i { background: var(--ink); }
 :root[data-material="solid"] .desktop-clock { text-shadow: none; }
-:root[data-material="solid"] :is(.widget, .floating, .tooltip) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-material="solid"] :is(.widget, .floating, .tooltip, .cc-module, .gp-pill) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-material="solid"] .cc-module { background-color: var(--settings-card); background-image: none; box-shadow: inset 0 0 0 .5px var(--line); }
+:root[data-material="solid"] .cc-module:hover { background-color: var(--hover); }
 :root[data-contrast="more"] {
   --ink: #07172e;
   --muted: #2b3a4d;

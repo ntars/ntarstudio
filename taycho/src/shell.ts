@@ -1,4 +1,4 @@
-import { appIcon, blueFolder, icon, wordmark, paper, projectIcon } from "./icons.ts"
+import { appIcon, blueFolder, icon, iconDefs, wordmark, paper, projectIcon } from "./icons.ts"
 import { catalog, featured, projectLabel, projects, snapshot, stars } from "./content/projects.ts"
 import { avatar, dateLabel, timeLabel, weekdays } from "./ui.ts"
 
@@ -98,7 +98,8 @@ export function desktop() {
     ${dock()}
     <div id="panels"></div>
     <div class="screen-dim" aria-hidden="true"></div>
-    <div id="toast" role="status" aria-live="polite"></div>`
+    <div id="toast" role="status" aria-live="polite"></div>
+    ${iconDefs()}`
 }
 export function updateTime(d = new Date(), hour12 = false) {
   const show = (selector: string, text: string) => document.querySelectorAll<HTMLElement>(selector).forEach(el => {

@@ -2,9 +2,7 @@
   --stack-ink: #fff;
   --stack-fill: rgb(18 24 42 / calc(.26 + .32 * var(--glass-level)));
   --stack-shadow: 0 4px 15px -5px #0616325e, inset 0 1px #ffffff82, inset 0 0 0 1px #ffffff2e;
-  --stack-halo: 0 2px 5px #06143240, 0 0 0 1px #ffffff47;
   --caption-shadow: 0 1px 2px #030e22, 0 0 5px #061225ee, 0 1px 10px #001331b3;
-  --icon-elevation: 0 1px 2px #09173230, 0 4px 8px -3px #07193278;
 }
 #desktop {
   --stack-inset: calc(clamp(270px,20.25vw,323px) + var(--space) + 16px);
@@ -31,7 +29,8 @@
 .stack-toggle:active { transform: scale(.96); }
 .stack-cover { display: flex; align-items: center; padding-inline-end: 1px; }
 .stack-cover .project-icon {
-  --icon: 23px; box-shadow: var(--stack-halo); transition: transform var(--ease) var(--curve);
+  --icon: 23px; --icon-drop: drop-shadow(0 2px 4px #06143240) drop-shadow(0 0 1px #ffffff47);
+  box-shadow: inset 0 0 0 1px #ffffff47; transition: transform var(--ease) var(--curve);
 }
 .stack-cover .project-icon + .project-icon { margin-inline-start: -5px; }
 .stack-cover .project-icon:first-child { transform: rotate(-10deg); }
@@ -51,7 +50,7 @@
   pointer-events: auto; position: relative; flex-direction: column; gap: 7px;
   padding: 5px 0; min-width: 0; border-radius: 15px; line-height: 1;
 }
-#desktop-projects .project-icon { --icon: var(--symbol); box-shadow: var(--icon-elevation); }
+#desktop-projects .project-icon { --icon: var(--symbol); --icon-drop: drop-shadow(0 1px 2px #09173230) drop-shadow(0 4px 8px #07193278); }
 .project-caption {
   font-size: 13px; font-weight: 530; white-space: nowrap; line-height: 1.4;
   text-shadow: var(--caption-shadow);

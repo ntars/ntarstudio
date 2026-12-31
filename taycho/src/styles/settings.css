@@ -59,8 +59,8 @@
 .settings-nav::-webkit-scrollbar { display: none; }
 .settings-search {
   display: flex; align-items: center; gap: 6px; flex-shrink: 0;
-  height: 28px; margin: 0 0 10px; padding: 0 8px;
-  border-radius: 8px; background: var(--settings-field);
+  height: 30px; margin: 0 0 10px; padding: 0 9px;
+  border-radius: 9px; background: var(--settings-search);
   box-shadow: inset 0 0 0 .5px var(--line); color: var(--muted);
 }
 .settings-search svg { opacity: .85; }
@@ -133,7 +133,7 @@
 .setting-group > * + * { border-top: .5px solid var(--line); }
 .setting-row {
   display: flex; align-items: center; gap: 10px; width: 100%;
-  min-height: 38px; padding: 8px 13px; text-align: left;
+  min-height: 37px; padding: 7px 13px; text-align: left;
   font-size: 13.5px; font-weight: 450; color: var(--ink); background: transparent;
 }
 button.setting-row { justify-content: flex-start; transition: background var(--fast); }
@@ -141,11 +141,11 @@ button.setting-row:hover { background: var(--hover); }
 .setting-row .row-label { flex: 1; min-width: 0; line-height: 1.4; }
 .setting-row[role="switch"] > small { color: var(--muted); font-size: 11.5px; line-height: 1.4; max-width: 45%; text-align: right; }
 .setting-row[role="switch"] > i {
-  position: relative; flex-shrink: 0; width: 36px; height: 21px; border-radius: 999px;
+  position: relative; flex-shrink: 0; width: 35px; height: 20px; border-radius: 999px;
   background: var(--switch-off); transition: background var(--fast);
 }
 .setting-row[role="switch"] > i::before {
-  content: ""; position: absolute; left: 2px; top: 2px; width: 17px; height: 17px;
+  content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px;
   border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3);
   transition: transform var(--fast) var(--curve);
 }
@@ -502,12 +502,13 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .wall-choices.compact button { gap: 0; }
 .wall-choices.compact .wall-thumb { aspect-ratio: 1.3; border-radius: 7px; }
 
-/* Procedural gallery thumbnails (no image resources). */
+/* Procedural gallery thumbnails (no image resources). The dynamic set follows
+   the light and dark grades of the canvas wallpapers. */
 .wall-celosia {
   background:
-    radial-gradient(62% 122% at 18% 30%, #fff9ec 0 34%, #ead9bd 48%, transparent 58%),
-    radial-gradient(108% 132% at 86% 68%, #2a335c 0 30%, #141a38 58%, #070b1a 100%),
-    linear-gradient(118deg, #f2e6d0 0 40%, #c7b697 47%, #6f7396 56%, #171d3c 68%, #070b1a 100%);
+    radial-gradient(62% 122% at 18% 24%, #fff9ec 0 32%, #ead9bd 46%, transparent 58%),
+    radial-gradient(76% 96% at 88% 66%, #3c436c 0 24%, #2a2f56 48%, transparent 72%),
+    linear-gradient(118deg, #f2e6d0 0 40%, #cbb99b 47%, #9aa2b8 57%, #6e7796 70%, #4a5172 86%, #2c3150 100%);
 }
 .wall-tahoe {
   background:
@@ -516,18 +517,21 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
     linear-gradient(155deg, #cfe2ea 0%, #7db9da 30%, #2d6cc0 58%, #133f8e 78%, #0a2557 100%);
 }
 .wall-redwood {
+  position: relative;
   background:
-    radial-gradient(72% 58% at 72% 8%, rgb(255 238 200 / .92) 0 16%, transparent 58%),
-    linear-gradient(90deg, #2a1712 0 8%, #8f4f34 8% 16%, #3a1f18 16% 22%, #c57a4d 22% 29%, #4a2a1d 29% 36%, #2c1813 36% 43%, #a85e39 43% 50%, #3a1d14 50% 58%, #d08a55 58% 64%, #2f1a14 64% 72%, #8e4a30 72% 80%, #2a1611 80% 88%, #b56b43 88% 95%, #2f1a13 95% 100%);
+    radial-gradient(46% 42% at 73% 22%, #fff6dc 0 8%, rgb(255 238 198 / .7) 20%, transparent 58%),
+    repeating-linear-gradient(90deg, transparent 0 3.2%, #3a1f18 3.2% 6.8%, #b96b41 6.8% 9.2%, #4a2a1d 9.2% 13.5%, #d18a55 13.5% 15.4%, #2c1813 15.4% 20.8%),
+    linear-gradient(180deg, #d7c3a2 0%, #e4d2b2 38%, #b5a382 66%, #6d7352 86%, #3e5032 100%);
 }
 .wall-redwood::before {
-  content: ""; position: absolute; inset: 0 0 46% 0; pointer-events: none;
-  background: linear-gradient(180deg, rgb(18 34 22 / .82), transparent 92%);
-  clip-path: polygon(0 0, 100% 0, 100% 52%, 84% 78%, 68% 46%, 52% 74%, 36% 42%, 18% 76%, 0 48%);
+  content: ""; position: absolute; inset: 0 0 60% 0; pointer-events: none;
+  background: linear-gradient(180deg, #1b2a1d 0%, #2d4229 55%, #3d5531 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 56%, 90% 78%, 81% 58%, 72% 84%, 62% 62%, 53% 88%, 42% 64%, 32% 86%, 22% 60%, 12% 82%, 0 62%);
 }
 .wall-redwood::after {
-  content: ""; position: absolute; inset: 58% 0 0 0; pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgb(18 24 14 / .55));
+  content: ""; position: absolute; inset: 82% 0 0 0; pointer-events: none;
+  background: linear-gradient(180deg, #4b5e33 0%, #334525 55%, #1f2c19 100%);
+  border-radius: 50% 40% 0 0 / 26% 18% 0 0;
 }
 .wall-macintosh {
   background:
@@ -553,6 +557,34 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   content: ""; position: absolute; left: 28%; top: 24%; width: 26%; height: 46%;
   border-radius: 10% 10% 14% 14%; border: 2.4px solid rgb(54 60 72 / .7);
   border-bottom-width: 4px; box-shadow: inset 0 0 0 1px rgb(54 60 72 / .2);
+}
+:root[data-theme="dark"] .wall-celosia {
+  background:
+    radial-gradient(58% 112% at 18% 24%, #4b4c7a 0 26%, #34365c 42%, transparent 60%),
+    radial-gradient(78% 102% at 88% 66%, #2b2f54 0 24%, #1b1e3a 50%, transparent 72%),
+    linear-gradient(118deg, #23243f 0 38%, #2e3050 48%, #222445 60%, #171a34 76%, #0c0e1f 100%);
+}
+:root[data-theme="dark"] .wall-tahoe {
+  background:
+    radial-gradient(64% 74% at 16% 18%, #bccadc 0 20%, transparent 52%),
+    radial-gradient(92% 96% at 84% 26%, #2f67ae 0 36%, transparent 66%),
+    linear-gradient(155deg, #081630 0%, #0d2548 32%, #12376e 56%, #0b2752 78%, #040d20 100%);
+}
+:root[data-theme="dark"] .wall-redwood {
+  background:
+    radial-gradient(46% 42% at 73% 22%, #ffdca8 0 7%, rgb(255 205 150 / .5) 19%, transparent 56%),
+    repeating-linear-gradient(90deg, transparent 0 3.2%, #1d1315 3.2% 6.8%, #7a4631 6.8% 9.2%, #2c1c19 9.2% 13.5%, #9a5a3c 13.5% 15.4%, #1a1214 15.4% 20.8%),
+    linear-gradient(180deg, #2a2327 0%, #3b2c26 38%, #262220 66%, #171a18 86%, #101512 100%);
+}
+:root[data-theme="dark"] .wall-redwood::before { background: linear-gradient(180deg, #0c1110 0%, #17241a 55%, #1f2f20 100%); }
+:root[data-theme="dark"] .wall-redwood::after { background: linear-gradient(180deg, #1c2819 0%, #141d13 55%, #0b110c 100%); }
+:root[data-theme="dark"] .wall-macintosh {
+  background:
+    radial-gradient(circle, rgb(190 196 208 / .3) 1px, transparent 1.5px) 0 0 / 7px 7px,
+    linear-gradient(160deg, #37383e 0%, #26272c 55%, #17181c 100%);
+}
+:root[data-theme="dark"] .wall-macintosh::after {
+  border-color: rgb(220 224 232 / .62); box-shadow: inset 0 0 0 1px rgb(220 224 232 / .14);
 }
 
 /* Wallpaper browser window: the macOS 27 gallery without the old hero title. */

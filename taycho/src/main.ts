@@ -20,6 +20,9 @@ import { terminalApp } from "./apps/terminal.ts"
 import { calendarApp } from "./apps/date.ts"
 import { settingsApp, wallpaperApp } from "./apps/settings.ts"
 
+// The squircle clipPath lives in the rendered SVG defs; reference it through a
+// custom property so the stylesheet stays free of url() resource lookups.
+document.documentElement.style.setProperty("--squircle-mask", 'url("#squircle")')
 qs("#root").innerHTML = desktop()
 document.documentElement.classList.add("desktop-ready")
 observeWallpaper()

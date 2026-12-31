@@ -2,64 +2,56 @@
   --seal-ink: #233f56;
   --seal-paper: #fcf6e8;
   --icon-default: #3f79ef;
-  --icon-shadow: 0 1px 2px #14233a24, 0 4px 10px -4px #12233c4d;
-  --git-tile: linear-gradient(150deg,#434e61 3%,#182133 65%,#111629);
-  --launch-tile: linear-gradient(150deg,#fafcff,#dde6f9 75%,#b9c7e2);
-  --launch-red: linear-gradient(155deg,#ff99a1,#ff3650);
-  --launch-depth: inset 0 1px 1px #fff6, inset 0 -1px 1px #47556c3b, 0 .025em .04em #32497a30;
-  --launch-gold: linear-gradient(150deg,#ffd76e,#ff8f01);
-  --launch-blue: linear-gradient(150deg,#65dfff,#1275ff);
-  --launch-green: linear-gradient(150deg,#87f791,#10bc69);
-  --launch-violet: linear-gradient(150deg,#cd9eff,#7544fc);
-  --launch-coral: linear-gradient(150deg,#ffaf97,#fb4561);
-  --folder-tile: linear-gradient(#6ae3ff,#1186ff 75%,#1363f4);
-  --folder-back: linear-gradient(155deg,#168cfe,#0272d4);
-  --folder-depth: inset 0 1px 1px #85ebff, 0 .055em .11em -.045em #00236288;
-  --folder-tab: linear-gradient(#6bdaff,#249afa);
-  --folder-tab-depth: inset 0 1px 1px #d0f5ff;
-  --folder-blue-sheet: #b4e5ff;
-  --folder-white-sheet: #f0fbff;
-  --folder-cover: linear-gradient(180deg, #81e1ff, #48bcff 44%, #36a3f7);
-  --folder-cover-depth: inset 0 1.4px 1px #d2f7ff, inset 0 -1px 2px #277ae875, inset 0 0 0 1px #82e2ff85, 0 -2px 3px #20508a24;
-  --folder-inverse-back: #b1e1ff;
-  --folder-inverse-tab: #c4eeff;
-  --folder-inverse-sheet: #147ee3;
-  --folder-inverse-blue: #7bbfff;
-  --folder-inverse-cover: linear-gradient(#fff,#e2f8ff);
-  --mail-tile: linear-gradient(#1880ff,#31adff 50%,#72e3ff);
-  --mail-paper: #f5fbff;
-  --mail-depth: 0 .03em .057em #04469536;
-  --mail-flap: 0 0 0 .025em #37abff;
-  --mail-fold: 0 0 0 .018em #4cbafa;
-  --notes-tile: linear-gradient(160deg,#ffe072,#f79b34);
+  --squircle-mask: none;
+  /* Drop shadows follow the squircle silhouette through a filter, because
+     clip-path clips any regular box-shadow on the same element. */
+  --icon-drop: drop-shadow(0 1px 1.4px rgb(12 22 40 / .28)) drop-shadow(0 4px 8px rgb(12 22 40 / .22));
+  --icon-rim-light: inset 0 .6px 0 rgb(255 255 255 / .55), inset 0 0 0 .5px rgb(0 0 0 / .1), inset 0 -.6px .8px rgb(0 0 0 / .14);
+  --icon-rim-dark: inset 0 .6px 0 rgb(255 255 255 / .26), inset 0 0 0 .5px rgb(255 255 255 / .08), inset 0 -.6px .8px rgb(0 0 0 / .45);
+  --git-tile: radial-gradient(120% 90% at 22% 6%, rgb(255 255 255 / .17), transparent 55%), linear-gradient(150deg, #3c4558 0%, #1c2231 52%, #0c101a 100%);
+  --launch-tile: radial-gradient(120% 90% at 22% 4%, rgb(255 255 255 / .75), transparent 55%), linear-gradient(155deg, #fbfdff 0%, #e8eef9 52%, #c8d4e8 100%);
+  --launch-red: linear-gradient(155deg, #ff9aa2, #ff3b53 68%, #ef2847);
+  --launch-depth: inset 0 .035em .02em rgb(255 255 255 / .55), inset 0 -.035em .05em rgb(0 0 0 / .16), 0 .03em .05em rgb(28 50 88 / .2);
+  --launch-gold: linear-gradient(155deg, #ffe07a, #ffa41b 68%, #f78a00);
+  --launch-blue: linear-gradient(155deg, #7ee0ff, #1a86ff 68%, #0b6df0);
+  --launch-green: linear-gradient(155deg, #98f7a2, #26cc63 68%, #14b352);
+  --launch-violet: linear-gradient(155deg, #d7b1ff, #8452ff 68%, #6c3cf0);
+  --launch-coral: linear-gradient(155deg, #ffb8a4, #ff5570 68%, #f23c5b);
+  --folder-tile: linear-gradient(155deg, #f8fbff 0%, #ddebfb 52%, #b9d6fb 100%);
+  --folder-back: linear-gradient(160deg, #2a9dff 0%, #0f7bec 55%, #0b63d6 100%);
+  --folder-depth: inset 0 1px 1px #9feaff, inset 0 0 0 .5px #0e62cc55, 0 .05em .1em -.03em #002e8080;
+  --folder-tab: linear-gradient(#7fdcff, #2d9bf8 72%, #1c88ef);
+  --folder-tab-depth: inset 0 1px 1px #d6f7ff;
+  --folder-blue-sheet: #bfe9ff;
+  --folder-white-sheet: #f7fcff;
+  --folder-cover: linear-gradient(180deg, #7fe0ff 0%, #43b6ff 42%, #2a99f7 100%);
+  --folder-cover-depth: inset 0 1.6px 1px #d7f8ff, inset 0 -1.2px 2px #1d74e075, inset 0 0 0 1px #8ce4ff80, 0 -2px 3px #1d4f8a2e;
+  --mail-tile: radial-gradient(120% 95% at 20% 4%, rgb(255 255 255 / .22), transparent 52%), linear-gradient(168deg, #4fc6ff 0%, #1b91ff 48%, #0a6ae4 100%);
+  --mail-paper: linear-gradient(180deg, #ffffff, #eef6ff);
+  --mail-depth: 0 .034em .06em #04469542;
+  --mail-flap: 0 0 0 .022em #46a8ff;
+  --mail-fold: 0 0 0 .016em #8bc9ff;
+  --notes-tile: radial-gradient(120% 90% at 22% 4%, rgb(255 255 255 / .5), transparent 55%), linear-gradient(162deg, #ffe57b 0%, #ffc94a 52%, #f39a2f 100%);
   --notes-depth: 0 -1px 3px #a8793159;
   --notes-perforation: 1px dashed #ffdd9b;
-  --notes-rule: repeating-linear-gradient(transparent 0 .155em,#d5dde9 .158em .177em);
-  --pencil: linear-gradient(90deg,#e19218,#ffc234 50%,#df921a);
+  --notes-rule: repeating-linear-gradient(transparent 0 .155em, #d5dde9 .158em .177em);
+  --pencil: linear-gradient(90deg, #d98612, #ffcb3f 42%, #ffe07a 54%, #e09a1e);
   --pencil-depth: 0 1px 3px #72411467;
-  --calendar-tile: linear-gradient(166deg,#fff 50%,#e4eafa 100%);
-  --calendar-ribbon: linear-gradient(#ff7666,#ef3738);
-  --calendar-digit: #182339;
-  --terminal-tile: linear-gradient(145deg,#303444,#0e121c 85%);
-  --terminal-rim: .042em solid #d7dce6;
-  --terminal-dot: #ff665e;
-  --terminal-dots: .093em 0 #ffc137, .186em 0 #60d75d;
-  --settings-tile: linear-gradient(148deg,#f2f6ff,#b3c1d6 56%,#8897ad);
-  --gear-ring: repeating-conic-gradient(#6d7d91 0deg 3deg,#e4ebf4 4deg 6.25deg,#35435a 7deg 10deg);
-  --gear-rim: .04em solid #68798c;
-  --gear-depth: 0 -.01em .015em #fff8, inset 0 0 .055em #121b32e6, 0 1px 1px #e9f0ff;
-  --gear-hub: linear-gradient(160deg,#fff,#97a8c0);
-  --gear-hub-depth: 0 2px 3px #152138aa, inset 0 0 0 .014em #d0deeb;
-  --gear-spokes: radial-gradient(#3a4961 0 27%,#c2ccdd 30% 47%,transparent 48%),repeating-conic-gradient(#ccd7e7 0 17deg,#45556b 18deg 72deg);
-  --gear-inner-depth: inset 0 0 .045em #202d49bb;
-  --scenery-tile: linear-gradient(155deg,#6f58ec 2%,#e488e0 40%,#ffd681 72%);
-  --scenery-crest: linear-gradient(140deg,#ef83d5,#8035de 56%);
-  --scenery-slope: linear-gradient(140deg,#9769ff,#2949c3 60%);
-  --scenery-foot: linear-gradient(140deg,#636eff,#2a2394 55%);
-  --file-sheet: linear-gradient(#fff,#eff3fa);
+  --calendar-tile: radial-gradient(110% 80% at 20% 2%, rgb(255 255 255 / .9), transparent 60%), linear-gradient(166deg, #ffffff 0%, #ffffff 58%, #e7edf8 100%);
+  --calendar-ribbon: linear-gradient(#ff8172 0%, #f44a46 55%, #e63638 100%);
+  --calendar-digit: #1a1c22;
+  --terminal-tile: radial-gradient(120% 90% at 24% 6%, rgb(255 255 255 / .12), transparent 50%), linear-gradient(155deg, #414859 0%, #1a1f2c 48%, #090c13 100%);
+  --terminal-dot: #ff6b60;
+  --terminal-dots: .098em 0 #ffc24a, .196em 0 #62dc68;
+  --settings-tile: radial-gradient(120% 90% at 20% 4%, rgb(255 255 255 / .6), transparent 55%), linear-gradient(148deg, #fbfcff 0%, #d9e1ee 46%, #a8b6ca 100%);
+  --scenery-tile: radial-gradient(circle at 73% 26%, #fff6d2 0 5.5%, rgb(255 243 200 / .75) 8%, rgb(255 230 180 / .28) 17%, transparent 36%), linear-gradient(165deg, #5f52e8 0%, #a55fe8 30%, #f07fc9 54%, #ffb184 76%, #ffd68a 100%);
+  --scenery-crest: linear-gradient(140deg, #ff8fcf 0%, #a04be0 55%, #6a37d6 100%);
+  --scenery-slope: linear-gradient(140deg, #8d7bff 0%, #3f59d8 58%, #2638a8 100%);
+  --scenery-foot: linear-gradient(140deg, #5a6df5 0%, #2a2f9e 55%, #1b1e78 100%);
+  --file-sheet: linear-gradient(#fff, #eff3fa);
   --file-depth: 0 3px 8px #1c284733, 0 1px 2px #1c28472b;
-  --file-fold: linear-gradient(45deg,#d7e1ee 48%,#b2bfd7 51%);
-  --file-lines: repeating-linear-gradient(#aebdd0 0 1.6px,transparent 1.6px 5px);
+  --file-fold: linear-gradient(45deg, #d7e1ee 48%, #b2bfd7 51%);
+  --file-lines: repeating-linear-gradient(#aebdd0 0 1.6px, transparent 1.6px 5px);
   --file-type: #495b80;
 }
 .wordmark {
@@ -73,31 +65,33 @@
   display: grid; place-items: center; flex-shrink: 0;
   width: var(--avatar, 54px); height: var(--avatar, 54px);
   font: 570 calc(var(--avatar, 54px) * .54)/1 NotoSerifSC, "Songti SC", serif;
-  background: var(--seal-ink); color: var(--seal-paper); border-radius: 50%;
+  background: radial-gradient(120% 120% at 28% 18%, #2e5069, var(--seal-ink) 58%, #19303f 100%);
+  color: var(--seal-paper);
+  border-radius: 22.37%; clip-path: var(--squircle-mask, none);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 .5px rgb(0 0 0 / .18);
   padding-bottom: .02em;
 }
+.icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 .app-icon, .project-icon {
   display: inline-grid; place-items: center; position: relative; flex-shrink: 0;
   font-size: var(--icon, 48px); width: 1em; height: 1em;
-  border-radius: 24%; overflow: hidden; color: var(--white);
+  border-radius: 22.37%; overflow: hidden; color: var(--white);
   background-color: var(--icon-default);
-  box-shadow: var(--icon-shadow);
-  pointer-events: none;
+  clip-path: var(--squircle-mask, none);
+  box-shadow: var(--icon-rim-light);
+  pointer-events: none; isolation: isolate;
 }
-.app-icon::after, .project-icon::after {
-  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(180deg, rgb(255 255 255 / .26) 0%, rgb(255 255 255 / .07) 22%, rgb(255 255 255 / 0) 46%, rgb(0 0 0 / .09) 100%);
-  box-shadow: inset 0 .55px 0 rgb(255 255 255 / .58), inset 0 -.55px .6px rgb(0 0 0 / .28), inset 0 0 0 .5px rgb(0 0 0 / .09);
-}
-.app-icon > svg { width: .68em; height: .68em; }
-.ic-github { background: var(--git-tile); }
-.ic-github > svg { width: .61em; height: .61em; }
+.app-icon > svg { width: .64em; height: .64em; }
+.ic-github { background-color: #161b27; background-image: var(--git-tile); box-shadow: var(--icon-rim-dark); }
+.ic-github > svg { width: .58em; height: .58em; stroke-width: 2; filter: drop-shadow(0 .02em .035em rgb(0 0 0 / .5)); }
 .ic-launcher {
   grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
-  background: var(--launch-tile); padding: .14em; gap: .067em;
+  background-color: #eef2fa; background-image: var(--launch-tile);
+  box-shadow: var(--icon-rim-light), inset 0 -2px 4px rgb(96 118 158 / .18);
+  padding: .135em; gap: .072em;
 }
 .ic-launcher i {
-  width: 100%; height: 100%; background: var(--launch-red); border-radius: 29%;
+  width: 100%; height: 100%; border-radius: 29%; background: var(--launch-red);
   box-shadow: var(--launch-depth);
 }
 .ic-launcher i:nth-child(2), .ic-launcher i:nth-child(7) { background: var(--launch-gold); }
@@ -105,16 +99,19 @@
 .ic-launcher i:nth-child(4) { background: var(--launch-green); }
 .ic-launcher i:nth-child(5), .ic-launcher i:nth-child(9) { background: var(--launch-violet); }
 .ic-launcher i:nth-child(6) { background: var(--launch-coral); }
-.ic-projects { background: var(--folder-tile); }
+.ic-projects {
+  background-color: #dbeafe; background-image: var(--folder-tile);
+  box-shadow: var(--icon-rim-light), inset 0 -2px 4px rgb(70 110 180 / .16);
+}
 .blue-folder {
   position: relative; display: block; width: 1em; height: .76em;
   font-size: var(--folder-size, 66px); isolation: isolate;
-  border-radius: .09em; background: var(--folder-back);
-  box-shadow: var(--folder-depth);
+  border-radius: .085em; background: var(--folder-back);
+  box-shadow: var(--folder-depth), 0 .05em .09em rgb(0 36 110 / .28);
 }
 .blue-folder::before {
   content: ""; position: absolute; top: -.065em; left: 0; width: .46em; height: .16em;
-  border-radius: .065em .04em 0 0; background: var(--folder-tab);
+  border-radius: .065em .05em 0 0; background: var(--folder-tab);
   transform: skewX(32deg); transform-origin: bottom;
   box-shadow: var(--folder-tab-depth);
 }
@@ -123,18 +120,14 @@
 .blue-folder i:nth-child(2) { background: var(--folder-white-sheet); border-radius: .04em; inset: .08em .049em 0; }
 .blue-folder i:last-child {
   background: var(--folder-cover);
-  border-radius: .06em .06em .09em .09em; inset: .138em -.005em -.01em;
+  border-radius: .06em .06em .085em .085em; inset: .138em -.005em -.01em;
   box-shadow: var(--folder-cover-depth);
 }
-.ic-projects .blue-folder { --folder-size: .72em; transform: translateY(.05em); background: var(--folder-inverse-back); }
-.ic-projects .blue-folder::before { background: var(--folder-inverse-tab); }
-.ic-projects .blue-folder i:first-child { background: var(--folder-inverse-sheet); }
-.ic-projects .blue-folder i:nth-child(2) { background: var(--folder-inverse-blue); }
-.ic-projects .blue-folder i:last-child { background: var(--folder-inverse-cover); }
-.ic-mail { background: var(--mail-tile); }
+.ic-projects .blue-folder { --folder-size: .8em; transform: translateY(.055em); }
+.ic-mail { background-color: #0d7bf2; background-image: var(--mail-tile); box-shadow: var(--icon-rim-light), inset 0 -2px 5px rgb(4 58 160 / .26); }
 .ic-mail i {
   position: relative; display: block; background: var(--mail-paper); width: .76em; height: .52em; border-radius: .064em;
-  box-shadow: var(--mail-depth); overflow: hidden;
+  box-shadow: var(--mail-depth), 0 .025em .05em rgb(0 44 120 / .22); overflow: hidden;
 }
 .ic-mail i::after, .ic-mail i::before {
   content: ""; position: absolute; z-index: 2; background: var(--white);
@@ -142,30 +135,38 @@
   border-radius: .055em; transform: scale(1.12,.83) rotate(45deg); box-shadow: var(--mail-flap);
 }
 .ic-mail i::before { top: -.035em; z-index: 1; transform: scale(1.32,1) rotate(45deg) translate(.23em,.23em); box-shadow: var(--mail-fold); }
-.ic-about { background: var(--notes-tile); }
-.ic-about i { display: block; background: var(--white); width: 100%; height: .69em; bottom: 0; position: absolute; box-shadow: var(--notes-depth); }
+.ic-about { background-color: #f7b23b; background-image: var(--notes-tile); box-shadow: var(--icon-rim-light), inset 0 -2px 5px rgb(160 90 20 / .2); }
+.ic-about i { display: block; background: linear-gradient(180deg, #ffffff, #f2f5fb); width: 100%; height: .69em; bottom: 0; position: absolute; box-shadow: var(--notes-depth); }
 .ic-about i:first-child { height: .72em; border-top: var(--notes-perforation); }
 .ic-about i:nth-child(2) { background: var(--notes-rule); bottom: .02em; box-shadow: none; }
-.ic-about i:last-child { width: .14em; height: .85em; background: var(--pencil); border-radius: 1em; right: .25em; bottom: .065em; transform: rotate(35deg); box-shadow: var(--pencil-depth); }
-.ic-calendar { background: var(--calendar-tile); grid-template-rows: .32em 1fr; }
+.ic-about i:last-child {
+  width: .15em; height: .8em; background: var(--pencil); border-radius: 1em;
+  right: .25em; bottom: .1em; transform: rotate(35deg); box-shadow: var(--pencil-depth);
+}
+.ic-about i:last-child::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: .16em;
+  border-radius: 1em 1em .4em .4em; background: linear-gradient(#ffb4c4, #ff7f9c);
+}
+.ic-about i:last-child::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -.09em; height: .12em;
+  background: linear-gradient(#f6d9b0, #c99b63); clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.ic-calendar { background-color: #fff; background-image: var(--calendar-tile); box-shadow: var(--icon-rim-light), inset 0 -2px 4px rgb(90 110 150 / .12); grid-template-rows: .31em 1fr; }
 .ic-calendar small {
-  display: block; background: var(--calendar-ribbon); width: 100%; text-align: center;
-  font-size: .2em; font-weight: 700; line-height: 1.7; letter-spacing: .035em;
+  display: block; background: var(--calendar-ribbon); width: 100%; text-align: center; color: #fff;
+  font-size: .19em; font-weight: 700; line-height: 1.9; letter-spacing: .035em;
 }
-.ic-calendar b { font-size: .565em; line-height: 1.1; font-weight: 500; color: var(--calendar-digit); padding-bottom: .08em; letter-spacing: -.065em; }
-.ic-terminal { background: var(--terminal-tile); outline: var(--terminal-rim); outline-offset: -.04em; }
-.ic-terminal::before { content: ""; position: absolute; top: .11em; left: .13em; width: .057em; height: .057em; border-radius: 50%; background: var(--terminal-dot); box-shadow: var(--terminal-dots); }
-.ic-terminal svg { width: .61em; height: .61em; margin-top: .075em; stroke-width: 2.2; }
-.ic-settings { background: var(--settings-tile); }
-.ic-settings i {
-  width: .84em; aspect-ratio: 1; position: relative; background: var(--gear-ring);
-  border: var(--gear-rim); border-radius: 50%;
-  box-shadow: var(--gear-depth);
+.ic-calendar b { font-size: .56em; line-height: 1.05; font-weight: 420; color: var(--calendar-digit); padding-bottom: .1em; letter-spacing: -.045em; }
+.ic-terminal {
+  background-color: #131722; background-image: var(--terminal-tile);
+  box-shadow: inset 0 .6px 0 rgb(255 255 255 / .3), inset 0 0 0 .55px rgb(255 255 255 / .16), inset 0 -1px 1px rgb(0 0 0 / .5);
 }
-.ic-settings b { position: absolute; inset: .125em; border-radius: 50%; background: var(--gear-hub); box-shadow: var(--gear-hub-depth); }
-.ic-settings b::after { content: ""; position: absolute; inset: .072em; border-radius: 50%; background: var(--gear-spokes); box-shadow: var(--gear-inner-depth); }
-.ic-wallpapers { background: var(--scenery-tile); }
-.ic-wallpapers i { position: absolute; width: 1.4em; height: .88em; bottom: -.44em; left: -.6em; background: var(--scenery-crest); border-radius: 40%; transform: rotate(24deg); }
+.ic-terminal::before { content: ""; position: absolute; top: .11em; left: .13em; width: .058em; height: .058em; border-radius: 50%; background: var(--terminal-dot); box-shadow: var(--terminal-dots); }
+.ic-terminal svg { width: .6em; height: .6em; margin-top: .085em; stroke-width: 2.3; filter: drop-shadow(0 .018em .03em rgb(0 0 0 / .55)); }
+.ic-settings { background-color: #cdd8e6; background-image: var(--settings-tile); box-shadow: var(--icon-rim-light), inset 0 -2px 5px rgb(70 88 120 / .22); }
+.ic-settings > svg { width: .84em; height: .84em; filter: drop-shadow(0 .03em .045em rgb(26 42 66 / .35)); }
+.ic-wallpapers { background-color: #6e58ea; background-image: var(--scenery-tile); box-shadow: var(--icon-rim-light), inset 0 -2px 5px rgb(34 22 110 / .28); }
+.ic-wallpapers i { position: absolute; width: 1.4em; height: .88em; bottom: -.44em; left: -.6em; background: var(--scenery-crest); border-radius: 40%; transform: rotate(24deg); box-shadow: inset 0 .04em .07em rgb(255 255 255 / .22); }
 .ic-wallpapers i:nth-child(2) { background: var(--scenery-slope); transform: rotate(-38deg); left: .09em; bottom: -.37em; }
 .ic-wallpapers i:nth-child(3) { background: var(--scenery-foot); bottom: -.61em; left: -.35em; }
 .paper {
@@ -178,7 +179,7 @@
 .paper b { font: 750 11px/1 "Segoe UI",sans-serif; letter-spacing: -.3px; color: var(--file-type); margin-bottom: 4px; }
 
 /* 图标与小组件样式: light / dark / automatic resolved on <html>. */
-:root { --icon-filter: brightness(1.04) saturate(1.05); --widget-filter: brightness(1.03); }
+:root { --icon-filter: brightness(1.03) saturate(1.04); --widget-filter: brightness(1.03); }
 :root[data-icon-style="dark"] { --icon-filter: brightness(.88) saturate(.95); --widget-filter: brightness(.94) saturate(.97); }
 :root[data-icon-style="light"] { --icon-filter: brightness(1.05) saturate(1.05); --widget-filter: brightness(1.03); }
-.app-icon, .project-icon { filter: var(--icon-filter); }
+.app-icon, .project-icon { filter: var(--icon-filter) var(--icon-drop); }

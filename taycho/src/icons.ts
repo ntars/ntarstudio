@@ -78,6 +78,70 @@ export function blueFolder() {
 export function paper() {
   return `<span class="paper" aria-hidden="true"><i></i><b>MD</b></span>`
 }
+// macOS app icons use a continuous-corner superellipse mask rather than a
+// circular border radius. Sample |x|^5 + |y|^5 = 1 as a polygon in unit box
+// space so one inline <clipPath> fits every icon size and both appearances.
+const squircle = (() => {
+  const points = 120
+  let d = ""
+  for (let i = 0; i < points; i++) {
+    const t = i / points * Math.PI * 2
+    const c = Math.cos(t), s = Math.sin(t)
+    const x = .5 + .5 * Math.sign(c) * Math.abs(c) ** (2 / 5)
+    const y = .5 + .5 * Math.sign(s) * Math.abs(s) ** (2 / 5)
+    d += (i ? "L" : "M") + x.toFixed(4) + " " + y.toFixed(4)
+  }
+  return d + "Z"
+})()
+export function iconDefs() {
+  return `<svg class="icon-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><clipPath id="squircle" clipPathUnits="objectBoundingBox"><path d="${squircle}"/></clipPath></defs></svg>`
+}
+
+let iconUid = 0
+function gearPath(teeth = 18, outer = 43, root = 34.2) {
+  const step = Math.PI * 2 / teeth
+  let d = ""
+  for (let i = 0; i < teeth; i++) {
+    const a = i * step - Math.PI / 2
+    const shape: [number, number][] = [
+      [root, a - step * .25], [outer, a - step * .135], [outer, a + step * .135], [root, a + step * .25]
+    ]
+    for (const [radius, angle] of shape) {
+      const x = 50 + Math.cos(angle) * radius, y = 50 + Math.sin(angle) * radius
+      d += (d ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2)
+    }
+  }
+  return d + "Z"
+}
+function settingsGear() {
+  const u = ++iconUid
+  return `<svg class="gear" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="gb${u}" x1="14%" y1="2%" x2="86%" y2="98%">
+        <stop offset="0" stop-color="#f7f9fc"/><stop offset=".32" stop-color="#c3cedc"/><stop offset=".68" stop-color="#8d9bb0"/><stop offset="1" stop-color="#5f6d82"/>
+      </linearGradient>
+      <linearGradient id="gr${u}" x1="18%" y1="4%" x2="82%" y2="96%">
+        <stop offset="0" stop-color="#48566b"/><stop offset=".46" stop-color="#93a1b5"/><stop offset="1" stop-color="#3c4a5e"/>
+      </linearGradient>
+      <linearGradient id="gh${u}" x1="18%" y1="6%" x2="82%" y2="94%">
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfd9e6"/><stop offset="1" stop-color="#8b99ad"/>
+      </linearGradient>
+      <radialGradient id="gc${u}" cx="40%" cy="34%" r="72%">
+        <stop offset="0" stop-color="#4d5a6d"/><stop offset=".55" stop-color="#28323f"/><stop offset="1" stop-color="#131b25"/>
+      </radialGradient>
+    </defs>
+    <path d="${gearPath(18, 45, 35.2)}" fill="url(#gb${u})" stroke="url(#gb${u})" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="${gearPath(18, 45, 35.2)}" fill="none" stroke="#ffffff" stroke-opacity=".38" stroke-width=".8" stroke-linejoin="round" transform="translate(-.5 -.5)"/>
+    <circle cx="50" cy="50" r="29.5" fill="url(#gr${u})"/>
+    <circle cx="50" cy="50" r="29.5" fill="none" stroke="#2f3b4c" stroke-opacity=".55" stroke-width="1.2"/>
+    <circle cx="50" cy="50" r="20" fill="url(#gh${u})"/>
+    <circle cx="50" cy="50" r="20" fill="none" stroke="#ffffff" stroke-opacity=".66" stroke-width="1.1"/>
+    <circle cx="50" cy="50" r="11" fill="url(#gc${u})"/>
+    <circle cx="50" cy="50" r="11" fill="none" stroke="#9dacbf" stroke-opacity=".55" stroke-width="1.3"/>
+    <circle cx="50" cy="50" r="3.8" fill="#d3dce8"/>
+  </svg>`
+}
+
 export function appIcon(id: string) {
   let body: string
   switch (id) {
@@ -87,7 +151,7 @@ export function appIcon(id: string) {
     case "calendar": body = `<small data-weekday>周${weekdays[new Date().getDay()]}</small><b data-day>${new Date().getDate()}</b>`; break
     case "mail": body = '<i></i>'; break
     case "terminal": body = icon("terminal", 36); break
-    case "settings": body = '<i><b></b></i>'; break
+    case "settings": body = settingsGear(); break
     case "launcher": body = "<i></i>".repeat(9); break
     case "wallpapers": body = "<i></i><i></i><i></i>"; break
     default: body = wordmark()
